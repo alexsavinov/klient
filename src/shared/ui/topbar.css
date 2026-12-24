@@ -1,0 +1,76 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  margin: calc(env(safe-area-inset-top) * -1) -16px 20px;
+  padding: env(safe-area-inset-top) 8px 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1,
+.topbar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icon-btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 56px;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.icon-btn.accent {
+  color: var(--accent);
+}
+
+.menu {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto auto;
+  padding: 0 16px 16px;
+  color: var(--text);
+  background: var(--card);
+  border: 0;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+}
+.menu:focus {
+  outline: none;
+}
+.menu::backdrop {
+  background: rgb(0 0 0 / 0.25);
+}
+.menu .topbar {
+  margin-top: 0;
+}
+.menu nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: fit-content;
+  margin: 0 auto;
+}
+.menu nav a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 20px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

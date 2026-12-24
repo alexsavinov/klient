@@ -1,5 +1,6 @@
-import { defineConfig, type Plugin } from 'vite';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
@@ -7,14 +8,17 @@ import pkg from './package.json' with { type: 'json' };
 const csp: Plugin = {
   name: 'csp',
   apply: 'build',
-  transformIndexHtml: () => [{
-    tag: 'meta',
-    injectTo: 'head-prepend',
-    attrs: {
-      'http-equiv': 'Content-Security-Policy',
-      content: "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'",
+  transformIndexHtml: () => [
+    {
+      tag: 'meta',
+      injectTo: 'head-prepend',
+      attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content:
+          "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'",
+      },
     },
-  }],
+  ],
 };
 
 // Тесты обновления собирают две разные версии, не трогая package.json.
@@ -31,6 +35,7 @@ const versionFile: Plugin = {
 
 export default defineConfig({
   base: './',
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __BUILD_DATE__: JSON.stringify(new Date().toLocaleDateString('ru')),

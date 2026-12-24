@@ -1,0 +1,12 @@
+.logo {
+  display: block;
+  width: 88px;
+  margin: 24px auto 16px;
+  border-radius: 20px;
+}
+.steps {
+  padding-left: 38px;
+}
+.steps li {
+  margin-bottom: 12px;
+}

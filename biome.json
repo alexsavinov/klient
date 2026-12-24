@@ -1,0 +1,106 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
+  "javascript": { "formatter": { "quoteStyle": "single", "arrowParentheses": "asNeeded" } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noUndeclaredVariables": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error",
+        "noUndeclaredDependencies": "error"
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } }
+      },
+      "suspicious": { "noImportCycles": "error" },
+      "style": { "useImportType": "error", "noNonNullAssertion": "error" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  { "group": ["../**"], "message": "За пределы своего каталога только через @/." },
+                  {
+                    "group": ["@/data/**", "@/features/*/**", "@/shared/*/**"],
+                    "message": "Чужой каталог доступен только через его index.ts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  { "group": ["../**"], "message": "За пределы своего каталога только через @/." },
+                  {
+                    "group": ["@/data/**", "@/features/*/**", "@/shared/*/**"],
+                    "message": "Чужой каталог доступен только через его index.ts."
+                  },
+                  { "group": ["@/app/**"], "message": "Функции приложения не зависят от его сборки в app." }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  { "group": ["../**"], "message": "За пределы своего каталога только через @/." },
+                  {
+                    "group": ["@/app/**", "@/data", "@/data/**", "@/features/**", "@/shared/*/**"],
+                    "message": "shared не знает ни о данных, ни о функциях приложения."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/data/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  { "group": ["../**", "@/**"], "message": "Слой данных ни от чего в приложении не зависит." }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

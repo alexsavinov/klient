@@ -1,0 +1,56 @@
+.field {
+  margin-bottom: 14px;
+  padding-left: 20px;
+}
+.field input,
+.field textarea {
+  margin-left: -20px;
+  width: calc(100% + 20px);
+}
+
+.icon-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.icon-field input {
+  margin: 0;
+}
+.icon-field small {
+  display: block;
+  padding: 0 0 4px 20px;
+  font-size: 14px;
+}
+
+.search {
+  margin: 0 -16px 8px;
+  padding: 20px 20px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.search label {
+  position: relative;
+}
+.search input {
+  min-height: 60px;
+  margin: 0;
+  padding: 12px 60px 12px 28px;
+  border-radius: 30px;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search svg {
+  position: absolute;
+  top: 17px;
+  right: 22px;
+  color: #a6a6ae;
+  pointer-events: none;
+}
+.search p {
+  margin: 12px 0 0;
+  font-size: 15px;
+  text-align: center;
+  color: var(--muted);
+}

@@ -8,7 +8,10 @@ import { capture, sleep } from './run.mjs';
 import { CliError } from './ui.mjs';
 
 const REF = 'refs/remotes/origin/gh-pages';
-export const siteUrl = () => { const r = repo(); return `https://${r.owner}.github.io/${r.name}/`; };
+export const siteUrl = () => {
+  const r = repo();
+  return `https://${r.owner}.github.io/${r.name}/`;
+};
 export const fetchPublished = () => git('fetch', '-q', 'origin', `+refs/heads/gh-pages:${REF}`);
 export const publishedCommit = () => git('rev-parse', REF);
 
@@ -50,7 +53,8 @@ export async function waitForPages(commit, seconds = 180) {
   while (Date.now() < deadline) {
     const build = pagesBuild();
     if (build?.commit === commit && build.status === 'built') return;
-    if (build?.commit === commit && build.status === 'errored') throw new CliError(`GitHub Pages не собрал сайт: ${build.error ?? 'причина не указана'}`);
+    if (build?.commit === commit && build.status === 'errored')
+      throw new CliError(`GitHub Pages не собрал сайт: ${build.error ?? 'причина не указана'}`);
     await sleep(5000);
   }
   throw new CliError(`GitHub Pages не обновился за ${seconds} с`, 'Проверить позже: ./cosmo site --wait');
@@ -60,15 +64,18 @@ const blobHash = data => createHash('sha1').update(`blob ${data.length}\0`).upda
 
 /** Сравнивает каждый файл сайта с веткой gh-pages. Возвращает список отличающихся. */
 export async function compareSite() {
-  const files = git('ls-tree', '-r', REF).split('\n')
+  const files = git('ls-tree', '-r', REF)
+    .split('\n')
     .map(line => /^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(line))
     .filter(match => match && match[2] !== '.nojekyll')
     .map(([, hash, path]) => ({ hash, path }));
-  const results = await Promise.all(files.map(async ({ hash, path }) => {
-    const res = await fetch(siteUrl() + path, { signal: AbortSignal.timeout(20000) }).catch(() => null);
-    const same = res?.ok && blobHash(Buffer.from(await res.arrayBuffer())) === hash;
-    return same ? null : path;
-  }));
+  const results = await Promise.all(
+    files.map(async ({ hash, path }) => {
+      const res = await fetch(siteUrl() + path, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+      const same = res?.ok && blobHash(Buffer.from(await res.arrayBuffer())) === hash;
+      return same ? null : path;
+    }),
+  );
   return { total: files.length, different: results.filter(Boolean) };
 }
 
@@ -77,7 +84,11 @@ export async function verifySite(attempts = 6) {
   for (let i = 1; ; i++) {
     const result = await compareSite();
     if (!result.different.length) return result.total;
-    if (i === attempts) throw new CliError(`На сайте отличаются файлы: ${result.different.join(', ')}`, 'Возможно, ещё не обновился кэш. Повторить: ./cosmo site');
+    if (i === attempts)
+      throw new CliError(
+        `На сайте отличаются файлы: ${result.different.join(', ')}`,
+        'Возможно, ещё не обновился кэш. Повторить: ./cosmo site',
+      );
     await sleep(5000);
   }
 }

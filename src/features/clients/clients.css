@@ -1,0 +1,155 @@
+.client-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  color: inherit;
+  border-bottom: 1px solid var(--line);
+}
+.client-row .grow > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.client-row .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 50%;
+  object-fit: cover;
+  font-weight: 600;
+  color: #fff;
+  background: #b9b9c1;
+}
+.avatar.large {
+  width: 112px;
+  height: 112px;
+  font-size: 36px;
+}
+.avatar-box {
+  position: relative;
+}
+.round.edit {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.profile h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.profile p {
+  margin: 2px 0 0;
+}
+.profile .btn {
+  margin-top: 0;
+}
+.contacts {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+.contacts:empty {
+  display: none;
+}
+
+.tag-icons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.tag-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.client-row .tag-icon {
+  width: 24px;
+  height: 24px;
+}
+.tag-icon.allergy {
+  color: #b3261e;
+  background: #fbdcd9;
+}
+.tag-icon.debt {
+  color: #17683b;
+  background: #d8f0e0;
+}
+.tag-icon.delicate {
+  color: #5b3fa8;
+  background: #e6defa;
+}
+.tag-icon.special {
+  color: #855300;
+  background: #fdebc8;
+}
+.card.tag-card {
+  display: flex;
+  gap: 12px;
+}
+.card.tag-card.allergy {
+  background: #fff0ee;
+  border-color: #f3b9b3;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 17px;
+  color: var(--text);
+}
+.switch input {
+  flex: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--pale);
+  border: 0;
+  border-radius: 16px;
+  transition: background 0.2s;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.switch input:checked {
+  background: var(--accent);
+}
+.switch input:checked::after {
+  transform: translateX(20px);
+}

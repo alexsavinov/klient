@@ -1,0 +1,28 @@
+.about {
+  margin: -20px -16px 0;
+  padding: 36px 32px 40px;
+  background: var(--card);
+}
+.about h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+.about p {
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+.about p a {
+  text-decoration: underline;
+}
+.btn.gradient {
+  width: fit-content;
+  margin-top: 28px;
+  padding: 12px 40px;
+  background: linear-gradient(90deg, #6a5ae0, var(--accent));
+}
+.social {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 16px 0;
+}

@@ -1,25 +1,43 @@
 // Реестр команд. Порядок здесь — порядок в справке. Новая команда: файл рядом и строка в списке.
-import build from './build.mjs';
-import check from './check.mjs';
-import clean from './clean.mjs';
-import commit from './commit.mjs';
-import deploy from './deploy.mjs';
-import dev from './dev.mjs';
-import diff from './diff.mjs';
-import log from './log.mjs';
-import preview from './preview.mjs';
-import push from './push.mjs';
-import release from './release.mjs';
-import remove from './remove.mjs';
-import setup from './setup.mjs';
-import site from './site.mjs';
-import status from './status.mjs';
-import test from './test.mjs';
-import version from './version.mjs';
+
+import check from './check/check.mjs';
+import lint from './check/lint.mjs';
+import test from './check/test.mjs';
+import commit from './code/commit.mjs';
+import diff from './code/diff.mjs';
+import log from './code/log.mjs';
+import move from './code/move.mjs';
+import push from './code/push.mjs';
+import remove from './code/remove.mjs';
+import status from './code/status.mjs';
+import build from './dev/build.mjs';
+import clean from './dev/clean.mjs';
+import dev from './dev/dev.mjs';
+import preview from './dev/preview.mjs';
+import setup from './dev/setup.mjs';
+import deploy from './publish/deploy.mjs';
+import release from './publish/release.mjs';
+import site from './publish/site.mjs';
+import version from './publish/version.mjs';
 
 export const commands = [
-  setup, dev, build, preview, clean,
-  check, test,
-  status, diff, log, commit, push, remove,
-  version, release, deploy, site,
+  setup,
+  dev,
+  build,
+  preview,
+  clean,
+  check,
+  lint,
+  test,
+  status,
+  diff,
+  log,
+  commit,
+  push,
+  move,
+  remove,
+  version,
+  release,
+  deploy,
+  site,
 ];
