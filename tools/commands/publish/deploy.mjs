@@ -30,12 +30,12 @@ export default {
   async run({ opts }) {
     requireMain();
     requirePrivateEmail();
-    if (changes().length) throw new CliError('Есть незакоммиченные изменения', 'Сохранить: ./cosmo commit "…"');
-    if (unpushed().length) throw new CliError('Есть неотправленные коммиты', 'Отправить: ./cosmo push');
+    if (changes().length) throw new CliError('Есть незакоммиченные изменения', 'Сохранить: ./klient commit "…"');
+    if (unpushed().length) throw new CliError('Есть неотправленные коммиты', 'Отправить: ./klient push');
     if (!opts['same-version'] && (await liveVersion()) === localVersion()) {
       throw new CliError(
         `Версия ${localVersion()} уже на сайте`,
-        'Поднять: ./cosmo version patch, или разрешить: --same-version',
+        'Поднять: ./klient version patch, или разрешить: --same-version',
       );
     }
     await verify();

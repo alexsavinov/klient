@@ -11,7 +11,7 @@ export default {
   details: 'Откажется, если файла нет в git или в нём есть несохранённые правки: такое удаление необратимо.',
   examples: ['remove src/old.ts'],
   run({ args }) {
-    if (!args.length) throw new CliError('Не указан файл', 'Пример: ./cosmo remove src/old.ts');
+    if (!args.length) throw new CliError('Не указан файл', 'Пример: ./klient remove src/old.ts');
     for (const file of args) {
       if (capture('git', ['ls-files', '--error-unmatch', '--', file], { allowFail: true }) === null)
         throw new CliError(`${file}: нет в git, вернуть его не получится`);

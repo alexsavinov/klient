@@ -10,7 +10,7 @@ test.describe('установка', () => {
   test('в Safari сначала инструкция, но посмотреть можно и без установки', async ({ app, browserName }) => {
     test.skip(browserName !== 'webkit', 'инструкция только для iPhone');
     await app.open();
-    await app.expectTitle('Cosmo');
+    await app.expectTitle('Klient');
     await app.button('Просто посмотреть в браузере').click();
     await app.expectTitle('Список клиентов');
     await app.page.reload();

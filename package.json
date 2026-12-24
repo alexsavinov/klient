@@ -1,10 +1,10 @@
 {
-  "name": "cosmo",
+  "name": "klient",
   "private": true,
-  "version": "0.5.2",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
-    "cosmo": "node tools/cli.mjs",
+    "klient": "node tools/cli.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview"

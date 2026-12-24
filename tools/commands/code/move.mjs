@@ -50,7 +50,7 @@ export default {
   examples: ['move src/utils.ts src/shared/dates.ts', 'move src/a.ts src/b.ts src/shared/'],
   run({ args }) {
     if (args.length < 2)
-      throw new CliError('Нужно указать, что и куда переносить', 'Пример: ./cosmo move src/a.ts src/shared/');
+      throw new CliError('Нужно указать, что и куда переносить', 'Пример: ./klient move src/a.ts src/shared/');
     const moves = plan(args);
     const code = git('ls-files', '--cached', '--others', '--exclude-standard')
       .split('\n')

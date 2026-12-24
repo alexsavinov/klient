@@ -10,7 +10,7 @@ test('копия возвращает удалённого клиента вме
 
   await app.goTo('Резервная копия');
   const backup = await app.downloadBackup();
-  expect(backup.name).toMatch(/^cosmo-.+\.zip$/);
+  expect(backup.name).toMatch(/^klient-.+\.zip$/);
 
   await app.open(`/edit/${client.id}`);
   await app.button('Удалить клиента').click();

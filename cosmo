@@ -1,3 +1,0 @@
-#!/bin/sh
-# Единая точка входа. Список команд: ./cosmo help
-exec node "$(dirname "$0")/tools/cli.mjs" "$@"

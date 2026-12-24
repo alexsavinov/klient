@@ -4,7 +4,7 @@ import { saveFile } from '@/features/backup/saveFile';
 const device = vi.hoisted(() => ({ isIOS: true }));
 vi.mock('@/shared/lib', () => device);
 
-const file = new File(['копия'], 'cosmo.zip');
+const file = new File(['копия'], 'klient.zip');
 const share = vi.fn<(data: ShareData) => Promise<void>>();
 const downloads: string[] = [];
 
@@ -34,12 +34,12 @@ it('если пользователь закрыл «Поделиться», н�
 it('если «Поделиться» сломалось, всё равно отдаёт файл', async () => {
   share.mockRejectedValue(new DOMException('', 'NotAllowedError'));
   await saveFile(file);
-  expect(downloads).toEqual(['cosmo.zip']);
+  expect(downloads).toEqual(['klient.zip']);
 });
 
 it('на компьютере просто скачивает', async () => {
   device.isIOS = false;
   await saveFile(file);
   expect(share).not.toHaveBeenCalled();
-  expect(downloads).toEqual(['cosmo.zip']);
+  expect(downloads).toEqual(['klient.zip']);
 });

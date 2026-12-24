@@ -27,7 +27,7 @@ export default {
     if (different.length)
       throw new CliError(
         `Отличаются файлы: ${different.join(', ')}`,
-        'Если публикация была только что: ./cosmo site --wait',
+        'Если публикация была только что: ./klient site --wait',
       );
     ok(`${siteUrl()} совпадает с опубликованным, файлов: ${total}, версия: ${(await liveVersion()) ?? 'неизвестна'}`);
   },

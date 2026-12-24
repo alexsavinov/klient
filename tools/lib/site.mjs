@@ -27,7 +27,7 @@ export async function liveVersion() {
 
 /** Кладёт dist в ветку gh-pages отдельным индексом: рабочая папка и текущая ветка не меняются. */
 export function publishDist(version) {
-  const dir = mkdtempSync(join(tmpdir(), 'cosmo-index-'));
+  const dir = mkdtempSync(join(tmpdir(), 'klient-index-'));
   const env = { GIT_INDEX_FILE: join(dir, 'index') };
   try {
     capture('git', ['--work-tree=dist', 'add', '-A', '-f', '.'], { env });
@@ -57,7 +57,7 @@ export async function waitForPages(commit, seconds = 180) {
       throw new CliError(`GitHub Pages не собрал сайт: ${build.error ?? 'причина не указана'}`);
     await sleep(5000);
   }
-  throw new CliError(`GitHub Pages не обновился за ${seconds} с`, 'Проверить позже: ./cosmo site --wait');
+  throw new CliError(`GitHub Pages не обновился за ${seconds} с`, 'Проверить позже: ./klient site --wait');
 }
 
 const blobHash = data => createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex');
@@ -87,7 +87,7 @@ export async function verifySite(attempts = 6) {
     if (i === attempts)
       throw new CliError(
         `На сайте отличаются файлы: ${result.different.join(', ')}`,
-        'Возможно, ещё не обновился кэш. Повторить: ./cosmo site',
+        'Возможно, ещё не обновился кэш. Повторить: ./klient site',
       );
     await sleep(5000);
   }

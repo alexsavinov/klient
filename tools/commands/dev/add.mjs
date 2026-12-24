@@ -13,7 +13,7 @@ export default {
   },
   examples: ['add konva', 'add vitest --dev'],
   async run({ args, opts }) {
-    if (!args.length) throw new CliError('Не указан пакет', 'Пример: ./cosmo add konva');
+    if (!args.length) throw new CliError('Не указан пакет', 'Пример: ./klient add konva');
     const bad = args.find(name => !/^(@[\w.-]+\/)?[\w.-]+(@[\w.^~-]+)?$/.test(name) || name.startsWith('-'));
     if (bad) throw new CliError(`«${bad}» не похоже на имя пакета`);
     await quiet('npm', ['install', '--no-fund', '--no-audit', opts.dev ? '--save-dev' : '--save', ...args]);

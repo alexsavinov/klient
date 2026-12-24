@@ -24,7 +24,7 @@ async function runE2e(args = []) {
   } catch (e) {
     throw new CliError(
       e.message,
-      'Повторить только упавшие: ./cosmo test e2e --failed. Разбор по шагам: ./cosmo test e2e --report',
+      'Повторить только упавшие: ./klient test e2e --failed. Разбор по шагам: ./klient test e2e --report',
     );
   }
 }
@@ -80,7 +80,7 @@ export default {
   async run({ args: [kind, ...filters], opts }) {
     if (!kind) {
       if (Object.keys(opts).length)
-        throw new CliError('Параметрам нужен вид тестов', 'Например: ./cosmo test e2e --failed');
+        throw new CliError('Параметрам нужен вид тестов', 'Например: ./klient test e2e --failed');
       return runTests();
     }
     if (!KINDS[kind]) throw new CliError(`Нет тестов «${kind}»`, 'Есть: unit, e2e');

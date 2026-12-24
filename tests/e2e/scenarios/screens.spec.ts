@@ -1,4 +1,4 @@
-// Вид экранов на iPhone. Эталоны лежат в e2e/screens. Вид изменён намеренно: ./cosmo test e2e screens --update-screens
+// Вид экранов на iPhone. Эталоны лежат в e2e/screens. Вид изменён намеренно: ./klient test e2e screens --update-screens
 import { aClient, aMedia, aProcedure, tags } from '../../support/builders';
 import { photoUrl } from '../support/files';
 import { expect, test } from '../support/fixtures';
@@ -54,7 +54,7 @@ test.describe('во вкладке Safari', () => {
   test.use({ installed: false });
   test('вид инструкции по установке', async ({ app, page }) => {
     await app.open();
-    await app.expectTitle('Cosmo');
+    await app.expectTitle('Klient');
     await expect(page).toHaveScreenshot('install.png', { fullPage: true });
   });
 });

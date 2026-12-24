@@ -15,7 +15,7 @@ export default defineConfig<AppOptions>({
   use: {
     locale: 'ru-RU',
     timezoneId: 'Europe/Kyiv',
-    // При падении сохраняется запись всех шагов: ./cosmo test e2e --report
+    // При падении сохраняется запись всех шагов: ./klient test e2e --report
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

@@ -63,7 +63,7 @@ describe('копия и восстановление', () => {
   });
 
   it('в имени файла есть дата', async () => {
-    expect((await createBackup()).name).toMatch(/^cosmo-\d{4}-\d\d-\d\d\.zip$/);
+    expect((await createBackup()).name).toMatch(/^klient-\d{4}-\d\d-\d\d\.zip$/);
   });
 });
 

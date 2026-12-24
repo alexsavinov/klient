@@ -3,7 +3,7 @@ import { branch, changes, git, requirePrivateEmail } from '../../lib/git.mjs';
 import { CliError, info, ok } from '../../lib/ui.mjs';
 
 export function checkMessage(message) {
-  if (!message?.trim()) throw new CliError('Нужно сообщение коммита', 'Пример: ./cosmo commit "Add PIN code"');
+  if (!message?.trim()) throw new CliError('Нужно сообщение коммита', 'Пример: ./klient commit "Add PIN code"');
   const found = findAttribution(message);
   if (found) throw new CliError(`В сообщении есть «${found}»: сведения об авторстве ИИ в коммитах запрещены`);
 }
@@ -23,7 +23,7 @@ export default {
   args: '"<сообщение>"',
   maxArgs: 1,
   details:
-    'Отклоняет код с ошибками типов и стиля, сообщения со сведениями об авторстве ИИ и коммиты с личной почтой.\nИсправить форматирование: ./cosmo lint --fix',
+    'Отклоняет код с ошибками типов и стиля, сообщения со сведениями об авторстве ИИ и коммиты с личной почтой.\nИсправить форматирование: ./klient lint --fix',
   options: {
     body: { type: 'string', short: 'b', value: 'текст', help: 'подробное описание под заголовком' },
     push: { type: 'boolean', short: 'p', help: 'сразу отправить на GitHub' },

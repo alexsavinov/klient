@@ -7,23 +7,23 @@ const HELP = { type: 'boolean', short: 'h', help: 'показать эту по�
 
 function overview() {
   const groups = Map.groupBy(commands, c => c.group);
-  console.log(`${bold('./cosmo')} <команда> [параметры]\n`);
+  console.log(`${bold('./klient')} <команда> [параметры]\n`);
   for (const [group, list] of groups) {
     console.log(bold(group));
     console.log(`${columns(list.map(c => [c.name, c.summary]))}\n`);
   }
-  console.log(dim('Подробно о команде: ./cosmo help <команда>'));
+  console.log(dim('Подробно о команде: ./klient help <команда>'));
 }
 
 function usage(command) {
-  console.log(`${bold(`./cosmo ${command.name}`)} ${command.args ?? ''}\n\n${command.summary}`);
+  console.log(`${bold(`./klient ${command.name}`)} ${command.args ?? ''}\n\n${command.summary}`);
   if (command.details) console.log(`\n${command.details}`);
   const options = Object.entries({ ...command.options, help: HELP }).map(([name, o]) => {
     const value = o.type === 'string' ? ` <${o.value ?? 'значение'}>` : '';
     return [`${o.short ? `-${o.short}, ` : '    '}--${name}${value}`, o.help];
   });
   console.log(`\n${bold('Параметры')}\n${columns(options)}`);
-  if (command.examples) console.log(`\n${bold('Примеры')}\n${command.examples.map(e => `  ./cosmo ${e}`).join('\n')}`);
+  if (command.examples) console.log(`\n${bold('Примеры')}\n${command.examples.map(e => `  ./klient ${e}`).join('\n')}`);
 }
 
 function find(name) {
@@ -32,7 +32,7 @@ function find(name) {
   const similar = commands.filter(c => c.name.startsWith(name.slice(0, 2))).map(c => c.name);
   throw new CliError(
     `Нет команды «${name}».${similar.length ? ` Похожие: ${similar.join(', ')}.` : ''}`,
-    'Список команд: ./cosmo help',
+    'Список команд: ./klient help',
   );
 }
 
@@ -50,7 +50,7 @@ function parse(command, argv) {
     return { args: positionals, opts: values };
   } catch (e) {
     const unknown = e.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION' && /'(.+?)'/.exec(e.message)?.[1];
-    throw new CliError(unknown ? `Нет параметра ${unknown}` : e.message, `Подсказка: ./cosmo help ${command.name}`);
+    throw new CliError(unknown ? `Нет параметра ${unknown}` : e.message, `Подсказка: ./klient help ${command.name}`);
   }
 }
 

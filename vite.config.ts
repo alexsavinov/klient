@@ -22,10 +22,10 @@ const csp: Plugin = {
 };
 
 // Тестам нужны две разные версии с постоянной датой, не трогая package.json.
-const version = process.env.COSMO_VERSION ?? pkg.version;
-const date = process.env.COSMO_DATE ?? new Date().toLocaleDateString('ru');
+const version = process.env.KLIENT_VERSION ?? pkg.version;
+const date = process.env.KLIENT_DATE ?? new Date().toLocaleDateString('ru');
 
-// По этому файлу ./cosmo узнаёт, какая версия сейчас на сайте.
+// По этому файлу ./klient узнаёт, какая версия сейчас на сайте.
 const versionFile: Plugin = {
   name: 'version-file',
   apply: 'build',
@@ -57,8 +57,8 @@ export default defineConfig({
         clientsClaim: true,
       },
       manifest: {
-        name: 'Cosmo',
-        short_name: 'Cosmo',
+        name: 'Klient',
+        short_name: 'Klient',
         lang: 'ru',
         start_url: './',
         scope: './',

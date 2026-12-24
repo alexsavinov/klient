@@ -12,7 +12,7 @@ export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const missing = (program, e) =>
   new CliError(
     e.code === 'ENOENT' ? `Не найдена программа ${program}` : e.message,
-    program.includes('node_modules') ? 'Установите зависимости: npm run cosmo -- setup' : undefined,
+    program.includes('node_modules') ? 'Установите зависимости: npm run klient -- setup' : undefined,
   );
 const tail = (text, lines = 25) => text.trim().split('\n').slice(-lines).join('\n');
 

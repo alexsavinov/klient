@@ -36,7 +36,7 @@ export async function createBackup(): Promise<File> {
     const blob = await readFile(id);
     if (blob) await zip.add(`media/${id}`, new BlobReader(blob));
   }
-  return new File([await zip.close()], `cosmo-${today()}.zip`, { type: 'application/zip' });
+  return new File([await zip.close()], `klient-${today()}.zip`, { type: 'application/zip' });
 }
 
 /** Возвращает, сколько клиентов в копии. Записи с теми же id заменяются, остальные не трогаются. */

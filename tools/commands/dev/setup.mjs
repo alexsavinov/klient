@@ -9,7 +9,7 @@ export default {
   group: 'Разработка',
   summary: 'подготовить проект: зависимости, защита коммитов, почта для git',
   details:
-    'Запускать после клонирования и после изменения package.json. Повторный запуск безопасен.\nПервый раз: npm run cosmo -- setup',
+    'Запускать после клонирования и после изменения package.json. Повторный запуск безопасен.\nПервый раз: npm run klient -- setup',
   options: {
     browsers: { type: 'boolean', help: 'скачать браузеры для тестов (несколько сотен МБ)' },
   },
@@ -18,7 +18,7 @@ export default {
     await quiet('npm', ['install', '--no-fund', '--no-audit']);
     ok('зависимости установлены');
 
-    for (const file of ['cosmo', 'tools/hooks/commit-msg', 'tools/hooks/pre-commit']) {
+    for (const file of ['klient', 'tools/hooks/commit-msg', 'tools/hooks/pre-commit']) {
       chmodSync(join(ROOT, file), 0o755);
     }
     git('config', '--local', 'core.hooksPath', 'tools/hooks');

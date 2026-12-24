@@ -29,5 +29,5 @@ export function executablePath(browser: keyof typeof BROWSERS): string {
     const path = findFile(join(CACHE, name), file);
     if (path) return path;
   }
-  throw new Error(`Нет браузера ${browser}. Скачать: ./cosmo setup --browsers`);
+  throw new Error(`Нет браузера ${browser}. Скачать: ./klient setup --browsers`);
 }

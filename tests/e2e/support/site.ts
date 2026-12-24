@@ -7,7 +7,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BUILDS = fileURLToPath(new URL('../../../.out/site', import.meta.url));
-const BASE = '/cosmo/';
+const BASE = '/klient/';
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -47,7 +47,7 @@ export class Site {
 
   publish(build: Build) {
     this.root = join(BUILDS, build);
-    if (!existsSync(this.root)) throw new Error('Нет тестовой сборки. Запускай через ./cosmo test e2e');
+    if (!existsSync(this.root)) throw new Error('Нет тестовой сборки. Запускай через ./klient test e2e');
   }
 
   /** Сайт недоступен, как без интернета. */

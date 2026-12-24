@@ -44,7 +44,7 @@ export const test = base.extend<Fixtures>({
     },
     provide,
   ) => {
-    const profile = await mkdtemp(join(tmpdir(), 'cosmo-e2e-'));
+    const profile = await mkdtemp(join(tmpdir(), 'klient-e2e-'));
     const context = await playwright[browserName].launchPersistentContext(profile, {
       ...launchOptions,
       headless,

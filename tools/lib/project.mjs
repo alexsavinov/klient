@@ -14,5 +14,5 @@ export const verify = () => Promise.all([typecheck(), quiet(bin('biome'), BIOME)
 /** version и date подменяют номер и дату версии: тестам нужны две разные сборки с постоянной датой. */
 export const build = ({ outDir = 'dist', version, date } = {}) =>
   quiet(bin('vite'), ['build', '--outDir', outDir, '--emptyOutDir'], {
-    env: { ...(version && { COSMO_VERSION: version }), ...(date && { COSMO_DATE: date }) },
+    env: { ...(version && { KLIENT_VERSION: version }), ...(date && { KLIENT_DATE: date }) },
   });

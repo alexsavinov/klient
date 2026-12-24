@@ -18,7 +18,7 @@ export function requireMain() {
 export function requirePrivateEmail() {
   const email = capture('git', ['config', 'user.email'], { allowFail: true }) ?? '';
   if (!email.endsWith('@users.noreply.github.com')) {
-    throw new CliError('В git указана личная почта, а репозиторий публичный', 'Исправить: ./cosmo setup');
+    throw new CliError('В git указана личная почта, а репозиторий публичный', 'Исправить: ./klient setup');
   }
 }
 
