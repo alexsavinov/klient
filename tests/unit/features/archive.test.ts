@@ -20,7 +20,7 @@ async function zip(entries: Record<string, string>) {
 
 async function clientWithVideo() {
   const client = aClient({ avatar: PIXEL, tags: tags({ allergy: 'Мёд' }) });
-  const procedure = aProcedure(client.id, { details: 'Лоб 12 ед.', care: 'SPF' });
+  const procedure = aProcedure(client.id, { important: 'Синяк', details: 'Лоб 12 ед.', care: 'SPF' });
   const video = aNewMedia('байты видео', { type: 'video/mp4', thumb: '' });
   await saveClient(client);
   await saveProcedure(procedure, [video], []);

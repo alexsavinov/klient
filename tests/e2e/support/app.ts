@@ -27,12 +27,14 @@ const CLIENT_LABELS: Record<keyof ClientFields, string> = {
 
 interface ProcedureFields {
   title?: string;
+  important?: string;
   date?: string;
   details?: string;
   care?: string;
 }
 const PROCEDURE_LABELS: Record<keyof ProcedureFields, string> = {
-  title: 'Название',
+  title: 'Название процедуры',
+  important: 'Важная информация',
   date: 'Дата',
   details: 'Что сделано, препараты',
   care: 'Рекомендации по уходу',
@@ -115,10 +117,18 @@ export class App {
   field = (label: string) => this.page.getByLabel(label, { exact: true });
   fillClient = (fields: ClientFields) => this.fill(fields, CLIENT_LABELS);
 
-  async turnOn(tag: Tag, text?: string) {
-    const card = this.page.locator('form .card').filter({ hasText: tag });
-    await card.getByRole('switch').check();
-    if (text) await card.getByRole('textbox').fill(text);
+  // Метки
+  tag = (name: Tag) => this.page.locator('.tag-tiles').getByRole('button', { name });
+  popup = () => this.page.locator('dialog.popup');
+  tagText = () => this.popup().getByRole('textbox');
+  /** Нажатие мимо окна. */
+  dismissPopup = () => this.page.mouse.click(5, 300);
+
+  async setTag(name: Tag, text = '') {
+    await this.tag(name).click();
+    await this.tagText().fill(text);
+    await this.button('Готово').click();
+    await expect(this.popup()).toHaveCount(0);
   }
 
   // Процедуры

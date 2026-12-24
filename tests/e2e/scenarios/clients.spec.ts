@@ -16,13 +16,13 @@ test('новый клиент со всеми полями виден в кар�
     facebook: 'https://m.facebook.com/anna?x=1',
     notes: 'Любит утро',
   });
-  await app.turnOn('Аллергия', 'Лидокаин');
-  await app.turnOn('Долг по оплате', '500 за пилинг');
   await app.save();
 
   await app.expectTitle('Карта клиента');
+  await app.setTag('Аллергия', 'Лидокаин');
+  await app.setTag('Долг по оплате');
   await expect(app.subtitle()).toHaveText('Анна Тестова');
-  for (const text of ['07.05.1990', 'Лидокаин', '500 за пилинг', 'Любит утро']) {
+  for (const text of ['07.05.1990', 'Лидокаин', 'Любит утро']) {
     await expect(page.getByText(text)).toBeVisible();
   }
   await expect(page.getByRole('link', { name: 'Позвонить' })).toHaveAttribute('href', 'tel:+380501234567');
@@ -55,6 +55,42 @@ test('без имени клиент не сохраняется', async ({ app 
   await expect.poll(() => app.dialogs).toEqual(['Введите имя']);
   await expect(app.field('Фамилия')).toHaveValue('Тестова');
   expect((await app.records()).clients).toBe(0);
+});
+
+test('метку можно открыть, дописать и удалить прямо в карте', async ({ app, page }) => {
+  const client = aClient({ tags: tags({ allergy: 'Мёд' }) });
+  await app.openWith({ clients: [client] }, `/client/${client.id}`);
+
+  await page.getByRole('button', { name: 'Мёд' }).click();
+  await expect(app.tagText()).toHaveValue('Мёд');
+  await app.tagText().fill('Мёд, лидокаин');
+  await app.dismissPopup();
+  await expect(app.popup()).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Мёд, лидокаин' })).toBeVisible();
+
+  await app.tag('Аллергия').click();
+  app.refuseNext();
+  await app.button('Удалить метку').click();
+  await expect(app.tagText()).toHaveValue('Мёд, лидокаин');
+  await app.button('Удалить метку').click();
+  await expect(app.tag('Аллергия')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('Мёд, лидокаин')).toHaveCount(0);
+});
+
+test('открытая и закрытая без текста метка не включается, а введённое не теряется при уходе', async ({ app }) => {
+  const client = aClient();
+  await app.openWith({ clients: [client] });
+  await app.openClient('Анна');
+  await app.tag('Особые заметки').click();
+  await app.dismissPopup();
+  await expect(app.popup()).toHaveCount(0);
+  await expect(app.tag('Особые заметки')).toHaveAttribute('aria-pressed', 'false');
+
+  await app.tag('Особые заметки').click();
+  await app.tagText().fill('Любит тишину');
+  await app.page.goBack();
+  await app.openClient('Анна');
+  await expect(app.tag('Особые заметки')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('изменение клиента сохраняет то, что не трогали', async ({ app, page }) => {

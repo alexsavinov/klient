@@ -1,51 +1,56 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { MessageCircle, Pencil, Phone, Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { type Client, fullName, getClientCard, saveMedia } from '@/data';
 import { AddMedia, MediaGrid } from '@/features/media';
 import { ProcedureList } from '@/features/procedures';
+import { AllergyNote, TagTiles } from '@/features/tags';
 import { formatDate, phoneUrl, profileUrl, smsUrl } from '@/shared/lib';
 import { Fab, FacebookIcon, InstagramIcon, TopBar } from '@/shared/ui';
 import { Avatar } from './Avatar';
-import { TagCards } from './tags';
 import './clients.css';
 
 const STRIP_SIZE = 12;
 
-const Contacts = ({ client }: { client: Client }) => (
+interface ContactProps {
+  label: string;
+  kind: 'phone' | 'sms' | 'facebook' | 'instagram';
+  /** Пусто, если контакт не заполнен: тогда кнопка серая и не нажимается. */
+  href: string;
+  children: ReactNode;
+}
+
+function Contact({ label, kind, href, children }: ContactProps) {
+  if (!href)
+    return (
+      <span className="round" aria-hidden="true">
+        {children}
+      </span>
+    );
+  // Сайты открываются отдельно, а звонок и SMS передаются телефону.
+  const site = href.startsWith('https:') && { target: '_blank', rel: 'noreferrer' };
+  return (
+    <a className={`round ${kind}`} href={href} aria-label={label} {...site}>
+      {children}
+    </a>
+  );
+}
+
+const Contacts = ({ client: { phone, facebook, instagram } }: { client: Client }) => (
   <div className="contacts">
-    {client.phone && (
-      <>
-        <a className="round on" href={phoneUrl(client.phone)} aria-label="Позвонить">
-          <Phone size={20} fill="currentColor" />
-        </a>
-        <a className="round on" href={smsUrl(client.phone)} aria-label="Написать SMS">
-          <MessageCircle size={20} fill="currentColor" />
-        </a>
-      </>
-    )}
-    {client.facebook && (
-      <a
-        className="round on"
-        href={profileUrl('facebook', client.facebook)}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Facebook"
-      >
-        <FacebookIcon />
-      </a>
-    )}
-    {client.instagram && (
-      <a
-        className="round on"
-        href={profileUrl('instagram', client.instagram)}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Instagram"
-      >
-        <InstagramIcon />
-      </a>
-    )}
+    <Contact label="Позвонить" kind="phone" href={phone && phoneUrl(phone)}>
+      <Phone size={20} fill="currentColor" />
+    </Contact>
+    <Contact label="Написать SMS" kind="sms" href={phone && smsUrl(phone)}>
+      <MessageCircle size={20} fill="currentColor" />
+    </Contact>
+    <Contact label="Facebook" kind="facebook" href={facebook && profileUrl('facebook', facebook)}>
+      <FacebookIcon />
+    </Contact>
+    <Contact label="Instagram" kind="instagram" href={instagram && profileUrl('instagram', instagram)}>
+      <InstagramIcon />
+    </Contact>
   </div>
 );
 
@@ -58,6 +63,7 @@ const Profile = ({ client }: { client: Client }) => (
       </Link>
     </div>
     <div className="grow">
+      <AllergyNote client={client} />
       <h2>{fullName(client)}</h2>
       {client.phone && <p className="muted">{client.phone}</p>}
       {client.birth && <p className="muted">Дата рождения: {formatDate(client.birth)}</p>}
@@ -73,10 +79,10 @@ export function ClientCard() {
   if (card === null) return <Navigate to="/" replace />;
   const { client, procedures, media } = card;
   return (
-    <>
+    <div className="client-card">
       <TopBar title="Карта клиента" back="/" />
       <Profile client={client} />
-      <TagCards client={client} />
+      <TagTiles client={client} />
       {client.notes && (
         <div className="card">
           <span className="muted">Заметки</span>
@@ -100,6 +106,6 @@ export function ClientCard() {
       </div>
       <ProcedureList procedures={procedures} media={media} />
       <Fab label="Добавить процедуру" Icon={Plus} to={`/proc/${id}/new`} showLabel={procedures.length === 0} />
-    </>
+    </div>
   );
 }

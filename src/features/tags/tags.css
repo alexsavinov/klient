@@ -1,0 +1,83 @@
+.tag-icons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.tag-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: var(--pale);
+  border-radius: 50%;
+}
+.tag-icons .tag-icon {
+  width: 24px;
+  height: 24px;
+}
+.tag-icon.allergy {
+  color: #b3261e;
+  background: #fbdcd9;
+}
+.tag-icon.debt {
+  color: #17683b;
+  background: #d8f0e0;
+}
+.tag-icon.delicate {
+  color: #5b3fa8;
+  background: #e6defa;
+}
+.tag-icon.special {
+  color: #855300;
+  background: #fdebc8;
+}
+
+.allergy-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: #b3261e;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.allergy-note span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tag-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.tag-tiles > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 2px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+}
+.tag-tiles > button .tag-icon {
+  width: 40px;
+  height: 40px;
+}

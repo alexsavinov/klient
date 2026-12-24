@@ -13,6 +13,12 @@
   color: var(--accent);
   pointer-events: none;
 }
+/* Подпись не должна сливаться с тем, что под ней прокручивается. */
+.fab.labeled {
+  bottom: 0;
+  padding: 32px 0 calc(env(safe-area-inset-bottom) + 20px);
+  background: linear-gradient(transparent, var(--page) 32px);
+}
 .fab-btn {
   display: flex;
   align-items: center;

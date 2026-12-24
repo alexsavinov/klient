@@ -10,6 +10,10 @@
   display: block;
   overflow-wrap: anywhere;
 }
+/* Значки меток вровень с именем, а не посередине строки. */
+.client-row .tag-icons {
+  align-self: flex-start;
+}
 .client-row .muted {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -24,16 +28,15 @@
   width: 56px;
   height: 56px;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 16px;
   object-fit: cover;
-  font-weight: 600;
   color: #fff;
-  background: #b9b9c1;
+  background: #dcdce0;
 }
 .avatar.large {
   width: 112px;
   height: 112px;
-  font-size: 36px;
+  border-radius: 24px;
 }
 .avatar-box {
   position: relative;
@@ -68,88 +71,24 @@
   gap: 12px;
   margin-top: 12px;
 }
-.contacts:empty {
-  display: none;
+.contacts .phone {
+  background: #5b7cf0;
 }
-
-.tag-icons {
-  display: flex;
-  flex: none;
-  gap: 2px;
+.contacts .sms {
+  background: #1f9d55;
 }
-.tag-icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+.contacts .facebook {
+  background: #1877f2;
 }
-.client-row .tag-icon {
-  width: 24px;
-  height: 24px;
-}
-.tag-icon.allergy {
-  color: #b3261e;
-  background: #fbdcd9;
-}
-.tag-icon.debt {
-  color: #17683b;
-  background: #d8f0e0;
-}
-.tag-icon.delicate {
-  color: #5b3fa8;
-  background: #e6defa;
-}
-.tag-icon.special {
-  color: #855300;
-  background: #fdebc8;
-}
-.card.tag-card {
-  display: flex;
-  gap: 12px;
-}
-.card.tag-card.allergy {
-  background: #fff0ee;
-  border-color: #f3b9b3;
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 32px;
-  font-size: 17px;
-  color: var(--text);
-}
-.switch input {
-  flex: none;
-  position: relative;
-  width: 51px;
-  height: 31px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  background: var(--pale);
-  border: 0;
-  border-radius: 16px;
-  transition: background 0.2s;
-}
-.switch input::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 27px;
-  height: 27px;
-  background: #fff;
-  border-radius: 50%;
-  transition: transform 0.2s;
-}
-.switch input:checked {
+.contacts .instagram {
   background: var(--accent);
 }
-.switch input:checked::after {
-  transform: translateX(20px);
+
+/* Карта клиента белая, поэтому карточкам на ней нужна рамка. */
+body:has(.client-card) {
+  --page: var(--card);
+}
+.client-card .card,
+.client-card .btn.alt {
+  border: 1px solid var(--line);
 }

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Cake, Check, Phone } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { type Client, deleteClient, getClient, saveClient, type Tag, type TagKey, toClient } from '@/data';
+import { type Client, deleteClient, getClient, saveClient, toClient } from '@/data';
 import { makeAvatar } from '@/features/media';
 import { attempt } from '@/shared/lib';
 import {
@@ -18,7 +18,6 @@ import {
   useForm,
 } from '@/shared/ui';
 import { Avatar } from './Avatar';
-import { TagsEditor } from './tags';
 import './clients.css';
 
 export function ClientEdit() {
@@ -33,11 +32,8 @@ export function ClientEdit() {
 function ClientForm({ client, isNew }: { client: Client; isNew: boolean }) {
   const navigate = useNavigate();
   const [avatar, setAvatar] = useState(client.avatar);
-  const [tags, setTags] = useState(client.tags);
-  const form = useForm({ valid: client.name !== '', changed: avatar !== client.avatar || tags !== client.tags });
+  const form = useForm({ valid: client.name !== '', changed: avatar !== client.avatar });
 
-  const changeTag = (key: TagKey, change: Partial<Tag>) =>
-    setTags(current => ({ ...current, [key]: { ...current[key], ...change } }));
   const pickAvatar = ([file]: File[]) =>
     attempt(async () => {
       if (file) setAvatar(await makeAvatar(file));
@@ -56,7 +52,7 @@ function ClientForm({ client, isNew }: { client: Client; isNew: boolean }) {
       instagram: value('instagram'),
       facebook: value('facebook'),
       avatar,
-      tags,
+      tags: client.tags,
     };
     void attempt(async () => {
       await saveClient(next);
@@ -78,7 +74,7 @@ function ClientForm({ client, isNew }: { client: Client; isNew: boolean }) {
       <TopBar title={isNew ? 'Новый клиент' : 'Карта клиента'} back={isNew ? '/' : `/client/${client.id}`} />
       <form onSubmit={save} onInput={form.onInput}>
         <div className="profile">
-          <Avatar client={{ ...client, avatar }} large />
+          <Avatar client={{ avatar }} large />
           <div className="grow">
             <PickFiles label={avatar ? 'Заменить фото' : 'Добавить фото'} accept="image/*" onPick={pickAvatar} />
             {avatar && (
@@ -121,8 +117,6 @@ function ClientForm({ client, isNew }: { client: Client; isNew: boolean }) {
           type="date"
           defaultValue={client.birth}
         />
-        <h2>Метки</h2>
-        <TagsEditor tags={tags} onChange={changeTag} />
         <h2>Другое</h2>
         <Area label="Заметки" name="notes" defaultValue={client.notes} />
         <Fab label="Сохранить" Icon={Check} pale={!form.valid} />

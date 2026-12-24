@@ -23,6 +23,8 @@ export interface Procedure {
   clientId: string;
   title: string;
   date: string;
+  /** Нет у процедур, созданных до версии 0.8.0. */
+  important?: string;
   details: string;
   care: string;
 }

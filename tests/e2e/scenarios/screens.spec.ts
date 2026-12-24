@@ -12,7 +12,13 @@ const anna = aClient({
   tags: tags({ allergy: 'Лидокаин', debt: '500 за пилинг', delicate: '', special: '' }),
 });
 const maria = aClient({ id: 'maria', name: 'Мария', surname: 'Длиннофамильская-Константинопольская' });
-const botox = aProcedure(anna.id, { id: 'botox', title: 'Ботокс', details: 'Лоб 12 ед.', care: 'Не греть 2 недели' });
+const botox = aProcedure(anna.id, {
+  id: 'botox',
+  title: 'Ботокс',
+  important: 'Синяк слева',
+  details: 'Лоб 12 ед.',
+  care: 'Не греть 2 недели',
+});
 const media = [
   aMedia(anna.id, { id: 'photo', thumb: photoUrl, procedureId: botox.id, created: 2 }),
   aMedia(anna.id, { id: 'video', thumb: photoUrl, type: 'video/mp4', procedureId: botox.id, created: 1 }),
@@ -23,6 +29,7 @@ const SCREENS: [string, string, object][] = [
   ['list-empty', '/', {}],
   ['list', '/', FILLED],
   ['client', '/client/anna', FILLED],
+  ['client-blank', '/client/maria', FILLED],
   ['client-new', '/edit/new', {}],
   ['client-edit', '/edit/anna', FILLED],
   ['gallery', '/gallery/anna', FILLED],
@@ -42,6 +49,13 @@ for (const [name, path, given] of SCREENS) {
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
   });
 }
+
+test('вид окна метки', async ({ app, page }) => {
+  await app.openWith(FILLED, '/client/anna');
+  await app.tag('Аллергия').click();
+  await expect(app.tagText()).toHaveValue('Лидокаин');
+  await expect(page).toHaveScreenshot('tag.png');
+});
 
 test('вид меню', async ({ app, page }) => {
   await app.open();

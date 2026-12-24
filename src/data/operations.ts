@@ -1,8 +1,14 @@
 // Всё, что меняет базу. Если затронуто несколько таблиц, изменение выполняется целиком или не выполняется совсем.
 import { db } from './database';
-import type { Client, NewMedia, Procedure } from './types';
+import type { Client, NewMedia, Procedure, Tag, TagKey } from './types';
 
 export const saveClient = (client: Client) => db.clients.put(client);
+
+/** Меняет одну метку, остальную карту клиента не трогает. */
+export const saveTag = (clientId: string, key: TagKey, tag: Tag) =>
+  db.clients.update(clientId, client => {
+    client.tags[key] = tag;
+  });
 
 export const deleteClient = (id: string) =>
   db.transaction('rw', db.clients, db.procedures, db.media, db.files, async () => {

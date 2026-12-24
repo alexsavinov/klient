@@ -7,9 +7,10 @@ import { prepareMedia } from './prepareMedia';
 interface AddMediaProps {
   onAdd: (item: NewMedia) => unknown;
   onBusy?: (busy: boolean) => void;
+  asLink?: boolean;
 }
 
-export function AddMedia({ onAdd, onBusy }: AddMediaProps) {
+export function AddMedia({ onAdd, onBusy, asLink }: AddMediaProps) {
   const [busy, setBusy] = useState(false);
   const changeBusy = (value: boolean) => {
     setBusy(value);
@@ -21,5 +22,14 @@ export function AddMedia({ onAdd, onBusy }: AddMediaProps) {
     for (const file of files) await attempt(async () => onAdd(await prepareMedia(file)));
     changeBusy(false);
   };
-  return <PickFiles label="Добавить фото или видео" accept="image/*,video/*" multiple busy={busy} onPick={add} />;
+  return (
+    <PickFiles
+      label="Добавить фото или видео"
+      accept="image/*,video/*"
+      multiple
+      busy={busy}
+      asLink={asLink}
+      onPick={add}
+    />
+  );
 }

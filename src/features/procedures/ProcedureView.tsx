@@ -6,9 +6,9 @@ import { MediaGrid } from '@/features/media';
 import { formatDate } from '@/shared/lib';
 import { Fab, TopBar } from '@/shared/ui';
 
-const Section = ({ label, text }: { label: string; text: string }) =>
+const Section = ({ label, text, important }: { label: string; text?: string; important?: boolean }) =>
   text && (
-    <div className="card">
+    <div className={important ? 'card important' : 'card'}>
       <span className="muted">{label}</span>
       <p>{text}</p>
     </div>
@@ -25,6 +25,7 @@ export function ProcedureView() {
       <TopBar title="Процедура" back={`/client/${clientId}`} />
       <h2>{procedure.title}</h2>
       <p className="muted">{formatDate(procedure.date)}</p>
+      <Section label="Важная информация" text={procedure.important} important />
       <Section label="Что сделано, препараты" text={procedure.details} />
       <Section label="Рекомендации по уходу" text={procedure.care} />
       {media.length > 0 && (

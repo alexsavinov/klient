@@ -1,4 +1,4 @@
-import { aClient, aMedia, aProcedure } from '../../support/builders';
+import { aClient, aMedia, aProcedure, tags } from '../../support/builders';
 import { brokenPhoto, photo, recordVideo } from '../support/files';
 import { expect, test } from '../support/fixtures';
 
@@ -9,7 +9,13 @@ test('процедура с фото и видео: испорченный фа�
   await app.openWith({ clients: [client] }, card);
   const video = await recordVideo(page);
   await app.addProcedure();
-  await app.fillProcedure({ title: 'Ботокс', date: '2026-12-20', details: 'Лоб 12 ед.', care: 'Не греть' });
+  await app.fillProcedure({
+    title: 'Ботокс',
+    date: '2026-12-20',
+    important: 'Синяк слева',
+    details: 'Лоб 12 ед.',
+    care: 'Не греть',
+  });
   await app.addMedia(photo(), brokenPhoto, video);
   await expect(app.thumbs()).toHaveCount(2);
   expect(app.dialogs).toEqual(['Ошибка: не удалось открыть фото']);
@@ -22,6 +28,7 @@ test('процедура с фото и видео: испорченный фа�
 
   await app.openProcedure('Ботокс');
   await expect(page.getByText('Не греть')).toBeVisible();
+  await expect(page.getByText('Синяк слева')).toBeVisible();
   await app
     .thumbs()
     .filter({ has: page.locator('.play') })
@@ -49,6 +56,19 @@ test('убранное вложение удаляется только посл
   await app.expectView();
   await expect(app.thumbs()).toHaveCount(1);
   expect(await app.records()).toMatchObject({ media: 1, files: 1 });
+});
+
+test('аллергия видна в форме процедуры, её правка не считается изменением формы', async ({ app, page }) => {
+  const allergic = aClient({ tags: tags({ allergy: 'Мёд' }) });
+  await app.openWith({ clients: [allergic] }, `/client/${allergic.id}`);
+  await app.addProcedure();
+  await page.getByRole('button', { name: 'Мёд' }).click();
+  await app.tagText().fill('Мёд, йод');
+  await app.button('Готово').click();
+  await expect(page.getByRole('button', { name: 'Мёд, йод' })).toBeVisible();
+  await app.back();
+  await app.expectTitle('Карта клиента');
+  expect(app.dialogs).toEqual([]);
 });
 
 test('в карте процедуры от новых к старым', async ({ app }) => {

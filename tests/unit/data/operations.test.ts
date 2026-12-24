@@ -10,8 +10,9 @@ import {
   saveClient,
   saveMedia,
   saveProcedure,
+  saveTag,
 } from '@/data';
-import { aClient, aNewMedia, aProcedure } from '../../support/builders';
+import { aClient, aNewMedia, aProcedure, tags } from '../../support/builders';
 
 /** Клиент с одной процедурой, фото в ней и ещё одним фото отдельно. */
 async function clientWithHistory(name = 'Анна') {
@@ -32,6 +33,16 @@ describe('saveClient', () => {
     await saveClient({ ...client, name: 'Мария' });
     const { clients } = await exportRecords();
     expect(clients.map(c => c.name)).toEqual(['Мария']);
+  });
+});
+
+describe('saveTag', () => {
+  it('меняет только одну метку, остальная карта не тронута', async () => {
+    const client = aClient({ notes: 'Заметка', tags: tags({ debt: '500' }) });
+    await saveClient(client);
+    await saveTag(client.id, 'allergy', { on: true, text: 'Мёд' });
+    const { clients } = await exportRecords();
+    expect(clients).toEqual([{ ...client, tags: tags({ debt: '500', allergy: 'Мёд' }) }]);
   });
 });
 

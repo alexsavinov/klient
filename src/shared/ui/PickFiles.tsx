@@ -1,3 +1,4 @@
+import { Paperclip } from 'lucide-react';
 import { type ChangeEvent, useRef } from 'react';
 
 interface PickFilesProps {
@@ -5,10 +6,12 @@ interface PickFilesProps {
   accept: string;
   multiple?: boolean;
   busy?: boolean;
+  /** Строкой со скрепкой вместо большой кнопки. */
+  asLink?: boolean;
   onPick: (files: File[]) => void;
 }
 
-export function PickFiles({ label, accept, multiple, busy, onPick }: PickFilesProps) {
+export function PickFiles({ label, accept, multiple, busy, asLink, onPick }: PickFilesProps) {
   const input = useRef<HTMLInputElement>(null);
   const change = (e: ChangeEvent<HTMLInputElement>) => {
     const files = [...(e.target.files ?? [])];
@@ -19,7 +22,13 @@ export function PickFiles({ label, accept, multiple, busy, onPick }: PickFilesPr
   return (
     <>
       <input ref={input} type="file" accept={accept} multiple={multiple} hidden onChange={change} />
-      <button type="button" className="btn alt" disabled={busy} onClick={() => input.current?.click()}>
+      <button
+        type="button"
+        className={asLink ? 'attach' : 'btn alt'}
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
+        {asLink && <Paperclip size={20} />}
         {busy ? 'Подождите…' : label}
       </button>
     </>

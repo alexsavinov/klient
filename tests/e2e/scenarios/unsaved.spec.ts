@@ -1,6 +1,7 @@
 // Введённое нельзя потерять случайно, каким бы способом пользователь ни уходил с формы.
 import { aClient } from '../../support/builders';
 import type { App } from '../support/app';
+import { photo } from '../support/files';
 import { expect, test } from '../support/fixtures';
 
 const WAYS: [string, (app: App) => Promise<unknown>][] = [
@@ -26,10 +27,11 @@ for (const [way, leave] of WAYS) {
   });
 }
 
-test('включённая метка тоже считается изменением', async ({ app }) => {
+test('выбранное фото тоже считается изменением', async ({ app }) => {
   const client = aClient();
   await app.openWith({ clients: [client] }, `/edit/${client.id}`);
-  await app.turnOn('Особые заметки');
+  await app.pick('Добавить фото', photo());
+  await expect(app.button('Заменить фото')).toBeVisible();
   await app.back();
   await app.expectView();
   expect(app.dialogs).toEqual(['Выйти без сохранения?']);

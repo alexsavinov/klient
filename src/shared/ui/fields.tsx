@@ -4,6 +4,19 @@ import './fields.css';
 
 type InputProps = { label: string } & InputHTMLAttributes<HTMLInputElement>;
 
+/** Подпись внутри пустого поля вместо подписи над ним. */
+const inside = (label: string) => ({ placeholder: label, 'aria-label': label });
+
+export const TitleField = ({ label, ...input }: InputProps) => (
+  <input className="inside" autoComplete="off" {...inside(label)} {...input} />
+);
+
+type NoteProps = { label: string; name: string; defaultValue?: string; kind?: 'important' | 'tall' };
+
+export const Note = ({ label, name, defaultValue, kind = 'tall' }: NoteProps) => (
+  <textarea className={`inside ${kind}`} name={name} defaultValue={defaultValue} {...inside(label)} />
+);
+
 export const Field = ({ label, ...input }: InputProps) => (
   <label className="field">
     {label}

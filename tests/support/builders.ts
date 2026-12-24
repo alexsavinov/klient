@@ -39,6 +39,7 @@ export const aProcedure = (clientId: string, fields: Partial<Procedure> = {}): P
   clientId,
   title: 'Пилинг',
   date: '2026-12-01',
+  important: '',
   details: '',
   care: '',
   ...fields,

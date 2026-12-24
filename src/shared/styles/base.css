@@ -1,6 +1,7 @@
 /* Общее для всех экранов. Стили отдельных компонентов лежат рядом с ними. */
 :root {
   --bg: #f5f5f6;
+  --page: var(--bg);
   --card: #fff;
   --text: #3f3f46;
   --muted: #6e6e76;
@@ -15,7 +16,7 @@
 }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
   font:
     17px / 1.4 -apple-system,
@@ -46,6 +47,9 @@ hr {
   margin: 24px -16px;
   border: 0;
   border-top: 1px solid var(--line);
+}
+hr.short {
+  margin: 8px 0 16px;
 }
 label {
   display: block;
@@ -157,6 +161,20 @@ textarea {
 .btn:disabled {
   opacity: 0.5;
 }
+.attach {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .round {
   display: flex;
   flex: none;
@@ -187,9 +205,8 @@ textarea {
   margin: 4px 0 0;
   white-space: pre-wrap;
 }
-.card textarea {
-  margin-top: 12px;
-  background: var(--bg);
+.card.important {
+  border-color: #e9a820;
 }
 .card.warn {
   background: var(--warn);

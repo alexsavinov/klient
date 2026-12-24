@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import {
+  type Client,
   deleteProcedure,
   getClient,
   getProcedure,
@@ -12,20 +13,24 @@ import {
   saveProcedure,
 } from '@/data';
 import { AddMedia, MediaGrid } from '@/features/media';
+import { AllergyNote } from '@/features/tags';
 import { attempt, today } from '@/shared/lib';
-import { Area, Fab, Field, readForm, TopBar, useForm } from '@/shared/ui';
+import { Fab, Field, Note, readForm, TitleField, TopBar, useForm } from '@/shared/ui';
 
 export function ProcedureEdit() {
   const { clientId = '', id = '' } = useParams();
-  const data = useLiveQuery(async () => (id ? getProcedure(id) : newProcedure(clientId)), [clientId, id]);
+  const data = useLiveQuery(() => loadForm(clientId, id), [clientId, id]);
   if (data === undefined) return null;
   // Нет клиента — карта клиента сама вернёт в список.
   if (data === null) return <Navigate to={`/client/${clientId}`} replace />;
-  return <ProcedureForm key={id} clientId={clientId} procedure={data.procedure} saved={data.media} />;
+  return <ProcedureForm key={id} client={data.client} procedure={data.procedure} saved={data.media} />;
 }
 
-const newProcedure = async (clientId: string) =>
-  (await getClient(clientId)) && { procedure: undefined, media: [] as Media[] };
+const NEW = { procedure: undefined, media: [] as Media[] };
+async function loadForm(clientId: string, id: string) {
+  const [client, found] = await Promise.all([getClient(clientId), id ? getProcedure(id) : NEW]);
+  return client && found && { client, ...found };
+}
 
 /** Вложения записываются в базу только при сохранении, чтобы выход без сохранения ничего не менял. */
 function useAttachments(saved: Media[]) {
@@ -44,7 +49,8 @@ function useAttachments(saved: Media[]) {
   };
 }
 
-function ProcedureForm({ clientId, procedure, saved }: { clientId: string; procedure?: Procedure; saved: Media[] }) {
+function ProcedureForm({ client, procedure, saved }: { client: Client; procedure?: Procedure; saved: Media[] }) {
+  const clientId = client.id;
   const navigate = useNavigate();
   const attachments = useAttachments(saved);
   const [busy, setBusy] = useState(false);
@@ -59,6 +65,7 @@ function ProcedureForm({ clientId, procedure, saved }: { clientId: string; proce
       clientId,
       title: value('title'),
       date: value('date'),
+      important: value('important'),
       details: value('details'),
       care: value('care'),
     };
@@ -81,12 +88,15 @@ function ProcedureForm({ clientId, procedure, saved }: { clientId: string; proce
     <>
       <TopBar title={procedure ? 'Процедура' : 'Новая процедура'} back={home} />
       <form onSubmit={save} onInput={form.onInput}>
-        <Field label="Название" name="title" defaultValue={procedure?.title} required />
+        <TitleField label="Название процедуры" name="title" defaultValue={procedure?.title} required />
         <Field label="Дата" name="date" type="date" defaultValue={procedure?.date ?? today()} required />
-        <Area label="Что сделано, препараты" name="details" defaultValue={procedure?.details} />
-        <Area label="Рекомендации по уходу" name="care" defaultValue={procedure?.care} />
         <MediaGrid items={attachments.items} onRemove={attachments.remove} />
-        <AddMedia onAdd={attachments.add} onBusy={setBusy} />
+        <AddMedia onAdd={attachments.add} onBusy={setBusy} asLink />
+        <hr className="short" />
+        <AllergyNote client={client} />
+        <Note label="Важная информация" name="important" defaultValue={procedure?.important} kind="important" />
+        <Note label="Что сделано, препараты" name="details" defaultValue={procedure?.details} />
+        <Note label="Рекомендации по уходу" name="care" defaultValue={procedure?.care} />
         <Fab label="Сохранить" Icon={Check} pale={!form.valid || busy} disabled={busy} />
       </form>
       {procedure && (

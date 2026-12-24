@@ -3,11 +3,11 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { fullName, listClients } from '@/data';
+import { TagIcons } from '@/features/tags';
 import { VERSION } from '@/shared/lib';
 import { Fab, SearchBox, TopBar } from '@/shared/ui';
 import { Avatar } from './Avatar';
 import { searchClients } from './search';
-import { TagIcons } from './tags';
 import './clients.css';
 
 export function ClientList() {

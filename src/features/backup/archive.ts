@@ -69,7 +69,7 @@ const pick = <K extends string>(row: Row, keys: K[]) =>
 async function save(data: Row, media: Media[], files: MediaFile[]) {
   const clients = rows(data.clients).map(toClient);
   const procedures: Procedure[] = rows(data.procedures).map(row =>
-    pick(row, ['id', 'clientId', 'title', 'date', 'details', 'care']),
+    pick(row, ['id', 'clientId', 'title', 'date', 'important', 'details', 'care']),
   );
   await importRecords({ clients, procedures, media }, files);
   return clients.length;
