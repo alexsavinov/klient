@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil } from 'lucide-react';
 import { Navigate, useParams } from 'react-router';
-import { db } from '@/data';
+import { getProcedure } from '@/data';
 import { MediaGrid } from '@/features/media';
 import { formatDate } from '@/shared/lib';
 import { Fab, TopBar } from '@/shared/ui';
@@ -16,16 +16,10 @@ const Section = ({ label, text }: { label: string; text: string }) =>
 
 export function ProcedureView() {
   const { clientId = '', id = '' } = useParams();
-  const data = useLiveQuery(
-    async () => ({
-      procedure: await db.procedures.get(id),
-      media: await db.media.where('procedureId').equals(id).sortBy('created'),
-    }),
-    [id],
-  );
-  if (!data) return null;
+  const data = useLiveQuery(() => getProcedure(id), [id]);
+  if (data === undefined) return null;
+  if (data === null) return <Navigate to={`/client/${clientId}`} replace />;
   const { procedure, media } = data;
-  if (!procedure) return <Navigate to={`/client/${clientId}`} replace />;
   return (
     <>
       <TopBar title="Процедура" back={`/client/${clientId}`} />

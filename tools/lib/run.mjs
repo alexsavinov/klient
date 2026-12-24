@@ -14,7 +14,7 @@ const missing = (program, e) =>
     e.code === 'ENOENT' ? `Не найдена программа ${program}` : e.message,
     program.includes('node_modules') ? 'Установите зависимости: npm run cosmo -- setup' : undefined,
   );
-const tail = text => text.trim().split('\n').slice(-25).join('\n');
+const tail = (text, lines = 25) => text.trim().split('\n').slice(-lines).join('\n');
 
 /** Возвращает вывод программы. С allowFail вместо ошибки вернёт null. */
 export function capture(program, args, { env, allowFail = false } = {}) {
@@ -31,7 +31,7 @@ export function capture(program, args, { env, allowFail = false } = {}) {
 }
 
 /** Молча ждёт завершения, вывод показывает только при ошибке. */
-export function quiet(program, args, { env, timeout } = {}) {
+export function quiet(program, args, { env, timeout, lines } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(program, args, {
       cwd: ROOT,
@@ -57,7 +57,7 @@ export function quiet(program, args, { env, timeout } = {}) {
     child.on('close', code => {
       clearTimeout(timer);
       if (code === 0) resolve(output);
-      else reject(new CliError(`${timedOut ? `Не уложилось в ${timeout / 1000} с.\n` : ''}${tail(output)}`));
+      else reject(new CliError(`${timedOut ? `Не уложилось в ${timeout / 1000} с.\n` : ''}${tail(output, lines)}`));
     });
   });
 }

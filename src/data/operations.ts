@@ -1,6 +1,8 @@
-// Изменения, которые затрагивают несколько таблиц: выполняются целиком или не выполняются совсем.
+// Всё, что меняет базу. Если затронуто несколько таблиц, изменение выполняется целиком или не выполняется совсем.
 import { db } from './database';
-import type { NewMedia, Procedure } from './types';
+import type { Client, NewMedia, Procedure } from './types';
+
+export const saveClient = (client: Client) => db.clients.put(client);
 
 export const deleteClient = (id: string) =>
   db.transaction('rw', db.clients, db.procedures, db.media, db.files, async () => {

@@ -15,7 +15,7 @@ export default {
   details:
     'По порядку: тесты, новый номер версии, коммит, отправка на GitHub, публикация, сверка сайта.\nЕсли тесты не прошли, ничего не меняется.',
   options: {
-    'skip-tests': { type: 'boolean', help: 'не запускать тесты в браузерах' },
+    'skip-tests': { type: 'boolean', help: 'не запускать тесты' },
     'dry-run': { type: 'boolean', short: 'n', help: 'прогнать тесты и остановиться до изменений' },
   },
   examples: ['release patch "Fix photo rotation"', 'release minor "Add PIN code" --dry-run'],

@@ -34,7 +34,7 @@ export default {
     ok('личная почта в коммиты не попадёт');
 
     if (opts.browsers) {
-      await live(bin('playwright-core'), ['install', 'webkit', 'chromium']);
+      await live(bin('playwright'), ['install', 'webkit', 'chromium']);
       ok('браузеры для тестов установлены');
     }
   },

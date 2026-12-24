@@ -1,0 +1,76 @@
+// Каждый сценарий получает свой сайт, свой чистый телефон и готовый словарь app.
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test as base, expect } from '@playwright/test';
+import { App } from './app';
+import { Site } from './site';
+
+export interface AppOptions {
+  /** Запущено с экрана «Домой», а не во вкладке Safari. */
+  installed: boolean;
+}
+
+interface Fixtures extends AppOptions {
+  site: Site;
+  app: App;
+}
+
+export const test = base.extend<Fixtures>({
+  installed: [true, { option: true }],
+
+  // biome-ignore lint/correctness/noEmptyPattern: так Playwright узнаёт, что зависимостей нет
+  site: async ({}, provide) => {
+    const site = await Site.start();
+    await provide(site);
+    await site.stop();
+  },
+
+  // Постоянный профиль вместо обычного: во временном WebKit не сохраняет файлы в базу.
+  context: async (
+    {
+      playwright,
+      browserName,
+      launchOptions,
+      headless,
+      installed,
+      userAgent,
+      viewport,
+      deviceScaleFactor,
+      isMobile,
+      hasTouch,
+      locale,
+      timezoneId,
+    },
+    provide,
+  ) => {
+    const profile = await mkdtemp(join(tmpdir(), 'cosmo-e2e-'));
+    const context = await playwright[browserName].launchPersistentContext(profile, {
+      ...launchOptions,
+      headless,
+      userAgent,
+      viewport,
+      deviceScaleFactor,
+      isMobile,
+      hasTouch,
+      locale,
+      timezoneId,
+    });
+    await context.addInitScript(value => {
+      Object.defineProperty(navigator, 'standalone', { value });
+      // Окно «Поделиться» системное, управлять им нельзя. Без него приложение просто скачивает файл.
+      Object.defineProperty(navigator, 'canShare', { value: () => false });
+    }, installed);
+    await provide(context);
+    await context.close();
+    await rm(profile, { recursive: true, force: true });
+  },
+
+  app: async ({ page, site }, provide) => {
+    const app = new App(page, site);
+    await provide(app);
+    expect(app.errors, 'ошибки в коде страницы').toEqual([]);
+  },
+});
+
+export { expect };

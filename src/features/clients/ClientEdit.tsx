@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Cake, Check, Phone } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { type Client, db, deleteClient, type Tag, type TagKey, toClient } from '@/data';
+import { type Client, deleteClient, getClient, saveClient, type Tag, type TagKey, toClient } from '@/data';
 import { makeAvatar } from '@/features/media';
 import { attempt } from '@/shared/lib';
 import {
@@ -24,7 +24,7 @@ import './clients.css';
 export function ClientEdit() {
   const { id = 'new' } = useParams();
   const isNew = id === 'new';
-  const client = useLiveQuery(async () => (isNew ? toClient({}) : ((await db.clients.get(id)) ?? null)), [id]);
+  const client = useLiveQuery(async () => (isNew ? toClient({}) : getClient(id)), [id]);
   if (client === undefined) return null;
   if (client === null) return <Navigate to="/" replace />;
   return <ClientForm key={id} client={client} isNew={isNew} />;
@@ -59,7 +59,7 @@ function ClientForm({ client, isNew }: { client: Client; isNew: boolean }) {
       tags,
     };
     void attempt(async () => {
-      await db.clients.put(next);
+      await saveClient(next);
       form.allowLeave();
       await navigate(`/client/${next.id}`, { replace: true });
     });

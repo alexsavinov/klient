@@ -21,8 +21,9 @@ const csp: Plugin = {
   ],
 };
 
-// Тесты обновления собирают две разные версии, не трогая package.json.
+// Тестам нужны две разные версии с постоянной датой, не трогая package.json.
 const version = process.env.COSMO_VERSION ?? pkg.version;
+const date = process.env.COSMO_DATE ?? new Date().toLocaleDateString('ru');
 
 // По этому файлу ./cosmo узнаёт, какая версия сейчас на сайте.
 const versionFile: Plugin = {
@@ -38,7 +39,7 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   define: {
     __APP_VERSION__: JSON.stringify(version),
-    __BUILD_DATE__: JSON.stringify(new Date().toLocaleDateString('ru')),
+    __BUILD_DATE__: JSON.stringify(date),
   },
   plugins: [
     react(),

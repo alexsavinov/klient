@@ -2,26 +2,30 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Check } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { db, deleteProcedure, type Media, type NewMedia, type Procedure, saveProcedure } from '@/data';
+import {
+  deleteProcedure,
+  getClient,
+  getProcedure,
+  type Media,
+  type NewMedia,
+  type Procedure,
+  saveProcedure,
+} from '@/data';
 import { AddMedia, MediaGrid } from '@/features/media';
 import { attempt, today } from '@/shared/lib';
 import { Area, Fab, Field, readForm, TopBar, useForm } from '@/shared/ui';
 
 export function ProcedureEdit() {
   const { clientId = '', id = '' } = useParams();
-  const data = useLiveQuery(
-    async () => ({
-      client: await db.clients.get(clientId),
-      procedure: id ? await db.procedures.get(id) : undefined,
-      media: id ? await db.media.where('procedureId').equals(id).sortBy('created') : [],
-    }),
-    [clientId, id],
-  );
-  if (!data) return null;
-  if (!data.client) return <Navigate to="/" replace />;
-  if (id && !data.procedure) return <Navigate to={`/client/${clientId}`} replace />;
+  const data = useLiveQuery(async () => (id ? getProcedure(id) : newProcedure(clientId)), [clientId, id]);
+  if (data === undefined) return null;
+  // Нет клиента — карта клиента сама вернёт в список.
+  if (data === null) return <Navigate to={`/client/${clientId}`} replace />;
   return <ProcedureForm key={id} clientId={clientId} procedure={data.procedure} saved={data.media} />;
 }
+
+const newProcedure = async (clientId: string) =>
+  (await getClient(clientId)) && { procedure: undefined, media: [] as Media[] };
 
 /** Вложения записываются в базу только при сохранении, чтобы выход без сохранения ничего не менял. */
 function useAttachments(saved: Media[]) {

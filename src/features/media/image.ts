@@ -1,21 +1,12 @@
-interface DrawOptions {
-  /** Наибольшая сторона результата в пикселях. */
-  max: number;
-  /** Вырезать квадрат из середины. */
-  square?: boolean;
-}
+import { type FrameOptions, frame } from './geometry';
 
-/** Рисует кадр в уменьшенном виде. Увеличивать маленькие картинки не нужно. */
-export function draw(source: CanvasImageSource, width: number, height: number, { max, square }: DrawOptions) {
-  const canvas = document.createElement('canvas');
-  const side = Math.min(width, height);
-  const [w, h] = square ? [side, side] : [width, height];
-  const scale = Math.min(1, max / Math.max(w, h));
-  canvas.width = Math.max(1, Math.round(w * scale));
-  canvas.height = Math.max(1, Math.round(h * scale));
+/** Рисует уменьшенный кадр фото или видео. */
+export function draw(source: CanvasImageSource, sourceWidth: number, sourceHeight: number, options: FrameOptions) {
+  const { x, y, w, h, width, height } = frame(sourceWidth, sourceHeight, options);
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
   const context = canvas.getContext('2d');
   if (!context) throw new Error('не хватает памяти, чтобы обработать фото');
-  context.drawImage(source, (width - w) / 2, (height - h) / 2, w, h, 0, 0, canvas.width, canvas.height);
+  context.drawImage(source, x, y, w, h, 0, 0, width, height);
   return canvas;
 }
 
@@ -36,7 +27,7 @@ async function withImage<T>(blob: Blob, fn: (img: HTMLImageElement) => T | Promi
   }
 }
 
-const drawImage = (img: HTMLImageElement, options: DrawOptions) =>
+const drawImage = (img: HTMLImageElement, options: FrameOptions) =>
   draw(img, img.naturalWidth, img.naturalHeight, options);
 
 export const imageThumb = (blob: Blob) => withImage(blob, img => toThumb(drawImage(img, THUMB)));

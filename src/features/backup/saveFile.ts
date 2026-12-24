@@ -7,7 +7,7 @@ export async function saveFile(file: File) {
       return await navigator.share({ files: [file] });
     } catch (e) {
       // Пользователь сам закрыл окно. При любой другой ошибке пробуем скачать.
-      if (e instanceof Error && e.name === 'AbortError') return;
+      if ((e as { name?: string }).name === 'AbortError') return;
     }
   }
   const link = document.createElement('a');

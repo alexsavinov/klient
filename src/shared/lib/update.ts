@@ -22,11 +22,19 @@ function markReady() {
 /** true, когда новая версия скачана и включится после перезагрузки страницы. */
 export const useUpdateReady = () => useSyncExternalStore(subscribe, () => ready);
 
+const CHECK_TIMEOUT = 10000;
+
 /** Просит браузер сравнить версию с сервером. Возвращает true, если началась загрузка новой. */
 export async function checkForUpdate(): Promise<boolean> {
   const registration = await navigator.serviceWorker?.getRegistration();
   if (!registration) return false;
-  await registration.update();
+  // Safari иногда не отвечает совсем, поэтому ждём не дольше предела.
+  await Promise.race([
+    registration.update(),
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('не удалось проверить обновление, попробуйте позже')), CHECK_TIMEOUT);
+    }),
+  ]);
   return Boolean(registration.installing ?? registration.waiting);
 }
 
@@ -44,7 +52,11 @@ export function startUpdates() {
     if (hadController) markReady();
     hadController = true;
   });
-  sw.register('./sw.js', { scope: './' }).then(quietCheck, console.error);
+  sw.register('./sw.js', { scope: './' }).then(registration => {
+    // Только что установленное и так самое свежее. Лишняя проверка вредна: если во время неё закрыть
+    // приложение, Safari перестаёт отвечать и на следующие.
+    if (registration.active) quietCheck();
+  }, console.error);
   // iPhone не перезапускает свёрнутое приложение, поэтому проверяем и при возврате в него.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') quietCheck();

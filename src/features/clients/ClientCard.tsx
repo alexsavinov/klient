@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Phone, Plus } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
-import { type Client, db, fullName, saveMedia } from '@/data';
+import { type Client, fullName, getClientCard, saveMedia } from '@/data';
 import { AddMedia, MediaGrid } from '@/features/media';
 import { ProcedureList } from '@/features/procedures';
 import { formatDate, phoneUrl, profileUrl } from '@/shared/lib';
@@ -63,19 +63,10 @@ const Profile = ({ client }: { client: Client }) => (
 
 export function ClientCard() {
   const { id = '' } = useParams();
-  const data = useLiveQuery(async () => {
-    const [client, procedures, media] = await Promise.all([
-      db.clients.get(id),
-      db.procedures.where('clientId').equals(id).toArray(),
-      db.media.where('clientId').equals(id).toArray(),
-    ]);
-    procedures.sort((a, b) => b.date.localeCompare(a.date));
-    media.sort((a, b) => b.created - a.created);
-    return { client, procedures, media };
-  }, [id]);
-  if (!data) return null;
-  const { client, procedures, media } = data;
-  if (!client) return <Navigate to="/" replace />;
+  const card = useLiveQuery(() => getClientCard(id), [id]);
+  if (card === undefined) return null;
+  if (card === null) return <Navigate to="/" replace />;
+  const { client, procedures, media } = card;
   return (
     <>
       <TopBar title="Карта клиента" back="/" />

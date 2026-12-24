@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router';
-import { db, deleteMedia } from '@/data';
+import { deleteMedia, getMedia } from '@/data';
 import { attempt, formatTime } from '@/shared/lib';
 import { TopBar } from '@/shared/ui';
 import { isVideo } from './video';
@@ -21,15 +21,12 @@ function useObjectUrl(blob?: Blob) {
 export function MediaView() {
   const { id = '' } = useParams();
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const data = useLiveQuery(async () => {
-    const [media, file] = await Promise.all([db.media.get(id), db.files.get(id)]);
-    return { media, file, procedure: media?.procedureId ? await db.procedures.get(media.procedureId) : undefined };
-  }, [id]);
-  const url = useObjectUrl(data?.file?.blob);
-  if (!data) return null;
-  const { media, procedure } = data;
-  if (!media) return <Navigate to={from ?? '/'} replace />;
+  const data = useLiveQuery(() => getMedia(id), [id]);
+  const url = useObjectUrl(data?.blob);
+  if (data === undefined) return null;
+  if (data === null) return <Navigate to={from ?? '/'} replace />;
 
+  const { media, procedure } = data;
   const video = isVideo(media);
   const remove = () => {
     if (confirm(video ? 'Удалить видео?' : 'Удалить фото?')) void attempt(() => deleteMedia([id]));

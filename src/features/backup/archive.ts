@@ -8,7 +8,18 @@ import {
   ZipReader,
   ZipWriter,
 } from '@zip.js/zip.js';
-import { dataUrlToBlob, db, imageData, type Media, type MediaFile, type Procedure, type Row, toClient } from '@/data';
+import {
+  dataUrlToBlob,
+  exportRecords,
+  imageData,
+  importRecords,
+  type Media,
+  type MediaFile,
+  type Procedure,
+  type Row,
+  readFile,
+  toClient,
+} from '@/data';
 import { imageThumb } from '@/features/media';
 import { today } from '@/shared/lib';
 
@@ -17,17 +28,13 @@ const FORMAT = 'cosmetic';
 configure({ useWebWorkers: false });
 
 export async function createBackup(): Promise<File> {
-  const [clients, procedures, media] = await Promise.all([
-    db.clients.toArray(),
-    db.procedures.toArray(),
-    db.media.toArray(),
-  ]);
+  const records = await exportRecords();
   // Фото и видео уже сжаты, поэтому складываем без сжатия.
   const zip = new ZipWriter(new BlobWriter('application/zip'), { level: 0 });
-  await zip.add('data.json', new TextReader(JSON.stringify({ app: FORMAT, version: 2, clients, procedures, media })));
-  for (const { id } of media) {
-    const file = await db.files.get(id);
-    if (file) await zip.add(`media/${id}`, new BlobReader(file.blob));
+  await zip.add('data.json', new TextReader(JSON.stringify({ app: FORMAT, version: 2, ...records })));
+  for (const { id } of records.media) {
+    const blob = await readFile(id);
+    if (blob) await zip.add(`media/${id}`, new BlobReader(blob));
   }
   return new File([await zip.close()], `cosmo-${today()}.zip`, { type: 'application/zip' });
 }
@@ -64,21 +71,17 @@ async function save(data: Row, media: Media[], files: MediaFile[]) {
   const procedures: Procedure[] = rows(data.procedures).map(row =>
     pick(row, ['id', 'clientId', 'title', 'date', 'details', 'care']),
   );
-  await db.transaction('rw', db.clients, db.procedures, db.media, db.files, async () => {
-    await db.clients.bulkPut(clients);
-    await db.procedures.bulkPut(procedures);
-    await db.media.bulkPut(media);
-    await db.files.bulkPut(files);
-  });
+  await importRecords({ clients, procedures, media }, files);
   return clients.length;
 }
 
 async function importZip(file: File) {
   const zip = new ZipReader(new BlobReader(file));
   try {
-    const entries = new Map(
-      (await zip.getEntries()).filter((e): e is FileEntry => !e.directory).map(e => [e.filename, e]),
-    );
+    const list = await zip.getEntries().catch(() => {
+      throw notBackup();
+    });
+    const entries = new Map(list.filter((e): e is FileEntry => !e.directory).map(e => [e.filename, e]));
     const index = entries.get('data.json');
     if (!index) throw notBackup();
     const data = parse(await index.getData(new TextWriter()));

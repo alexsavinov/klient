@@ -10,6 +10,7 @@ import move from './code/move.mjs';
 import push from './code/push.mjs';
 import remove from './code/remove.mjs';
 import status from './code/status.mjs';
+import add from './dev/add.mjs';
 import build from './dev/build.mjs';
 import clean from './dev/clean.mjs';
 import dev from './dev/dev.mjs';
@@ -22,6 +23,7 @@ import version from './publish/version.mjs';
 
 export const commands = [
   setup,
+  add,
   dev,
   build,
   preview,

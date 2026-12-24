@@ -1,84 +1,89 @@
-import { cpSync, existsSync, globSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
-import { suites } from '../../../tests/suites.mjs';
-import { build, typecheck } from '../../lib/project.mjs';
-import { OUT, quiet, ROOT } from '../../lib/run.mjs';
-import { bold, CliError, columns, info, ok, red, warn } from '../../lib/ui.mjs';
+import { build } from '../../lib/project.mjs';
+import { bin, live, quiet } from '../../lib/run.mjs';
+import { CliError, info, ok } from '../../lib/ui.mjs';
 
-const names = Object.keys(suites);
-const SHOTS = join(OUT, 'shots');
-const BASELINE = join(OUT, 'baseline');
+const VITEST = ['--config', 'tests/vitest.config.ts'];
+const PLAYWRIGHT = ['test', '--config', 'tests/playwright.config.ts'];
+const DATE = '24.12.2026';
 
-/** Точное сравнение снимков с эталоном: показывает, что правка кода не изменила вид экранов. */
-function compareShots() {
-  if (!existsSync(BASELINE))
-    throw new CliError('Нет эталонных снимков', 'Сделать на исправном коде: ./cosmo test --save-shots');
-  const shots = globSync('**/*.png', { cwd: BASELINE }).sort();
-  const same = path =>
-    existsSync(join(SHOTS, path)) && readFileSync(join(SHOTS, path)).equals(readFileSync(join(BASELINE, path)));
-  const different = shots.filter(path => !same(path));
-  ok(`совпали с эталоном: ${shots.length - different.length} из ${shots.length}`);
-  for (const path of different) warn(`отличается: ${path}`);
+async function runUnit(filters = []) {
+  const output = await quiet(bin('vitest'), ['run', ...VITEST, ...filters], { lines: 80, timeout: 60000 });
+  ok(`юнит-тесты: ${/Tests\s+(.+)/.exec(output)?.[1] ?? 'прошли'}`);
 }
 
-/** Собирает две тестовые версии в .out и запускает наборы одновременно, каждый в своём процессе. */
-export async function runTests(selected = names, { rebuild = true } = {}) {
-  if (rebuild) {
-    await typecheck();
-    // По очереди: две сборки одного проекта сразу Vite не разрешает.
-    await build({ outDir: '.out/site/current', version: '0.0.1-test' });
-    await build({ outDir: '.out/site/next', version: '0.0.2-test' });
-  }
-  for (const name of selected) rmSync(join(SHOTS, name), { recursive: true, force: true });
-  mkdirSync(SHOTS, { recursive: true });
+/** Две версии приложения: вторая нужна, чтобы проверить обновление. По очереди, вместе Vite не разрешает. */
+async function buildForE2e() {
+  await build({ outDir: '.out/site/current', version: '1.0.0', date: DATE });
+  await build({ outDir: '.out/site/next', version: '2.0.0', date: DATE });
+}
 
-  const failed = (
-    await Promise.all(
-      selected.map(async name => {
-        const started = Date.now();
-        try {
-          await quiet(process.execPath, [join(ROOT, 'tests/run.mjs'), name], { timeout: 90000 });
-          ok(`${name} (${((Date.now() - started) / 1000).toFixed(1)} с)`);
-          return null;
-        } catch (e) {
-          console.error(`${red('✗')} ${bold(name)}\n${e.message}`);
-          return name;
-        }
-      }),
-    )
-  ).filter(Boolean);
-  info('Снимки экранов: .out/shots');
-  if (failed.length)
+async function runE2e(args = []) {
+  try {
+    const output = await quiet(bin('playwright'), [...PLAYWRIGHT, ...args], { lines: 80, timeout: 300000 });
+    ok(`сценарии: ${output.match(/\d+ (?:passed|skipped).*/g)?.join(', ') ?? 'прошли'}`);
+  } catch (e) {
     throw new CliError(
-      `Не прошли: ${failed.join(', ')}`,
-      `Повторить только их: ./cosmo test ${failed.join(' ')} --no-build`,
+      e.message,
+      'Повторить только упавшие: ./cosmo test e2e --failed. Разбор по шагам: ./cosmo test e2e --report',
     );
+  }
 }
+
+/** Всё подряд: сначала быстрые тесты, чтобы не ждать браузеров, если ошибка простая. */
+export async function runTests() {
+  await runUnit();
+  await buildForE2e();
+  await runE2e();
+}
+
+function testUnit(filters, opts) {
+  if (opts.watch) return live(bin('vitest'), [...VITEST, ...filters]);
+  if (opts.coverage) return live(bin('vitest'), ['run', ...VITEST, '--coverage', ...filters]);
+  return runUnit(filters);
+}
+
+async function testE2e(filters, opts) {
+  if (opts.report) return live(bin('playwright'), ['show-report', '.out/report']);
+  if (!opts['no-build']) await buildForE2e();
+  const args = [
+    ...filters,
+    ...(opts.browser ? ['--project', opts.browser] : []),
+    ...(opts.failed ? ['--last-failed'] : []),
+    ...(opts['update-screens'] ? ['--update-snapshots'] : []),
+  ];
+  if (opts.ui) return live(bin('playwright'), [...PLAYWRIGHT, ...args, '--ui']);
+  await runE2e(args);
+  if (opts['update-screens']) info('Эталонные снимки обновлены: tests/e2e/screens. Просмотри их перед коммитом');
+}
+
+const KINDS = { unit: testUnit, e2e: testE2e };
 
 export default {
   name: 'test',
   group: 'Проверка',
-  summary: 'прогнать приложение в браузерах, как это делал бы человек',
-  args: '[набор...]',
-  maxArgs: names.length,
-  details: `Без аргументов запускает все наборы одновременно. Наборы:\n${columns(Object.entries(suites).map(([name, s]) => [name, s.summary]))}`,
+  summary: 'юнит-тесты и сценарии в браузерах',
+  args: '[unit|e2e] [часть имени файла...]',
+  maxArgs: 20,
+  details:
+    'Без аргументов запускает всё.\nunit: логика, база и отдельные компоненты, пара секунд, без браузера.\ne2e: сценарии человека в движках Safari и Chrome.',
   options: {
-    'no-build': { type: 'boolean', help: 'не пересобирать, взять прошлую тестовую сборку' },
-    'save-shots': { type: 'boolean', help: 'запомнить снимки экранов как эталон' },
-    'compare-shots': { type: 'boolean', help: 'сравнить снимки экранов с эталоном' },
-    list: { type: 'boolean', short: 'l', help: 'только показать наборы' },
+    watch: { type: 'boolean', short: 'w', help: 'unit: перезапускать при каждой правке' },
+    coverage: { type: 'boolean', help: 'unit: показать, какой код не покрыт тестами' },
+    browser: { type: 'string', short: 'b', value: 'safari|chrome', help: 'e2e: только в одном браузере' },
+    failed: { type: 'boolean', help: 'e2e: только упавшие в прошлый раз' },
+    ui: { type: 'boolean', help: 'e2e: окно, где сценарий виден по шагам' },
+    report: { type: 'boolean', help: 'e2e: открыть отчёт о прошлом запуске' },
+    'update-screens': { type: 'boolean', help: 'e2e: принять нынешний вид экранов за эталон' },
+    'no-build': { type: 'boolean', help: 'e2e: взять прошлую тестовую сборку' },
   },
-  examples: ['test', 'test update', 'test flow-safari migration --no-build'],
-  async run({ args, opts }) {
-    if (opts.list) return console.log(columns(Object.entries(suites).map(([name, s]) => [name, s.summary])));
-    const unknown = args.filter(a => !names.includes(a));
-    if (unknown.length) throw new CliError(`Нет набора «${unknown.join(', ')}»`, `Есть: ${names.join(', ')}`);
-    await runTests(args.length ? args : names, { rebuild: !opts['no-build'] });
-    if (opts['compare-shots']) compareShots();
-    if (opts['save-shots']) {
-      rmSync(BASELINE, { recursive: true, force: true });
-      cpSync(SHOTS, BASELINE, { recursive: true });
-      ok('эталонные снимки сохранены');
+  examples: ['test', 'test unit --watch', 'test unit archive', 'test e2e backup -b safari', 'test e2e --failed'],
+  async run({ args: [kind, ...filters], opts }) {
+    if (!kind) {
+      if (Object.keys(opts).length)
+        throw new CliError('Параметрам нужен вид тестов', 'Например: ./cosmo test e2e --failed');
+      return runTests();
     }
+    if (!KINDS[kind]) throw new CliError(`Нет тестов «${kind}»`, 'Есть: unit, e2e');
+    await KINDS[kind](filters, opts);
   },
 };
