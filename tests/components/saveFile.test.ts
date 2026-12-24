@@ -20,14 +20,14 @@ beforeEach(() => {
 });
 
 it('на iPhone открывает «Поделиться» и ничего не скачивает сам', async () => {
-  await saveFile(file);
+  expect(await saveFile(file)).toBe(true);
   expect(share).toHaveBeenCalledWith({ files: [file] });
   expect(downloads).toEqual([]);
 });
 
 it('если пользователь закрыл «Поделиться», ничего не делает', async () => {
   share.mockRejectedValue(new DOMException('', 'AbortError'));
-  await saveFile(file);
+  expect(await saveFile(file)).toBe(false);
   expect(downloads).toEqual([]);
 });
 

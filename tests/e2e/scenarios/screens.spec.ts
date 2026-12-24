@@ -64,6 +64,15 @@ test('вид меню', async ({ app, page }) => {
   await expect(page).toHaveScreenshot('menu.png');
 });
 
+test.describe('пора делать копию', () => {
+  test.use({ backupDue: true });
+  test('вид окна копии', async ({ app, page }) => {
+    await app.openWith(FILLED);
+    await expect(app.popup()).toContainText('Копия готова');
+    await expect(page).toHaveScreenshot('backup-due.png');
+  });
+});
+
 test.describe('во вкладке Safari', () => {
   test.use({ installed: false });
   test('вид инструкции по установке', async ({ app, page }) => {

@@ -52,3 +52,41 @@ test('копия самой первой версии открывается, ф
   await expect(page.getByText('Мёд')).toBeVisible();
   await expect(app.thumbs().locator('img')).toHaveAttribute('src', /^data:image\/jpeg/);
 });
+
+test.describe('копия при запуске', () => {
+  test.use({ backupDue: true });
+
+  test('приложение само собирает копию, а после сохранения больше не напоминает', async ({ app, page }) => {
+    await app.openWith({ clients: [aClient()] });
+    await expect(app.popup()).toContainText('Копия готова');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      app
+        .popup()
+        .getByRole('button', { name: /^Сохранить/ })
+        .click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^klient-.+\.zip$/);
+    await expect(app.popup()).toHaveCount(0);
+
+    await app.open();
+    await expect(app.clients()).toHaveCount(1);
+    await app.returnToApp();
+    await app.goTo('Резервная копия');
+    await expect(page.getByText('Последняя копия')).toBeVisible();
+    await expect(app.popup()).toHaveCount(0);
+  });
+
+  test('можно отложить, а пустому приложению копия не нужна', async ({ app }) => {
+    await app.open();
+    await app.expectTitle('Список клиентов');
+    await expect(app.popup()).toHaveCount(0);
+
+    await app.openWith({ clients: [aClient()] });
+    await app.button('Напомнить завтра').click();
+    await expect(app.popup()).toHaveCount(0);
+    await app.open();
+    await expect(app.clients()).toHaveCount(1);
+    await expect(app.popup()).toHaveCount(0);
+  });
+});

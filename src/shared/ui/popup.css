@@ -23,6 +23,9 @@
   gap: 12px;
   margin: 0 0 10px;
 }
+.popup .btn.alt {
+  margin-top: 4px;
+}
 .popup p {
   margin: 0;
 }

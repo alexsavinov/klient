@@ -9,6 +9,8 @@ import { Site } from './site';
 export interface AppOptions {
   /** Запущено с экрана «Домой», а не во вкладке Safari. */
   installed: boolean;
+  /** Копию давно не делали, и приложение напомнит о ней при запуске. */
+  backupDue: boolean;
 }
 
 interface Fixtures extends AppOptions {
@@ -18,6 +20,7 @@ interface Fixtures extends AppOptions {
 
 export const test = base.extend<Fixtures>({
   installed: [true, { option: true }],
+  backupDue: [false, { option: true }],
 
   // biome-ignore lint/correctness/noEmptyPattern: так Playwright узнаёт, что зависимостей нет
   site: async ({}, provide) => {
@@ -34,6 +37,7 @@ export const test = base.extend<Fixtures>({
       launchOptions,
       headless,
       installed,
+      backupDue,
       userAgent,
       viewport,
       deviceScaleFactor,
@@ -56,11 +60,16 @@ export const test = base.extend<Fixtures>({
       locale,
       timezoneId,
     });
-    await context.addInitScript(value => {
-      Object.defineProperty(navigator, 'standalone', { value });
-      // Окно «Поделиться» системное, управлять им нельзя. Без него приложение просто скачивает файл.
-      Object.defineProperty(navigator, 'canShare', { value: () => false });
-    }, installed);
+    await context.addInitScript(
+      ({ installed: value, backupDue: due }) => {
+        // Дата постоянная, чтобы снимок экрана не менялся каждый день.
+        if (!due && location.protocol === 'http:') localStorage.setItem('backup.last', String(Date.UTC(2100, 0, 1)));
+        Object.defineProperty(navigator, 'standalone', { value });
+        // Окно «Поделиться» системное, управлять им нельзя. Без него приложение просто скачивает файл.
+        Object.defineProperty(navigator, 'canShare', { value: () => false });
+      },
+      { installed, backupDue },
+    );
     await provide(context);
     await context.close();
     await rm(profile, { recursive: true, force: true });

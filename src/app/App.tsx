@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createHashRouter, Navigate, Outlet, RouterProvider, useLocation, useRouteError } from 'react-router';
 import { About } from '@/features/about';
-import { Backup } from '@/features/backup';
+import { Backup, BackupReminder } from '@/features/backup';
 import { ClientCard, ClientEdit, ClientList } from '@/features/clients';
 import { Install } from '@/features/install';
 import { Gallery, MediaView } from '@/features/media';
@@ -23,7 +23,12 @@ function Layout() {
     if (updateReady && pathname === '/') location.reload();
   }, [updateReady, pathname]);
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <BackupReminder active={pathname === '/'} />
+    </>
+  );
 }
 
 function ScreenError() {
