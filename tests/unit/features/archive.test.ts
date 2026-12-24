@@ -109,8 +109,8 @@ describe('копия и восстановление', () => {
     expect(await importBackup(await createBackup())).toBe(0);
   });
 
-  it('в имени файла есть дата', async () => {
-    expect((await createBackup()).name).toMatch(/^klient-\d{4}-\d\d-\d\d\.zip$/);
+  it('в имени файла есть дата и время', async () => {
+    expect((await createBackup()).name).toMatch(/^klient-\d{4}-\d\d-\d\d-\d\d-\d\d\.zip$/);
   });
 });
 

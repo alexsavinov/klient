@@ -35,5 +35,7 @@ export async function createBackup(): Promise<File> {
   // Со знаком в начале Windows не перепутает кодировку.
   await zip.add(README.name, new TextReader(`\uFEFF${README.text}`));
   await zip.add('data.json', new TextReader(JSON.stringify(data, null, 2)));
-  return new File([await zip.close()], `klient-${today()}.zip`, { type: 'application/zip' });
+  // Время в имени, чтобы не спутать копии, сделанные в один день.
+  const time = new Date().toTimeString().slice(0, 5).replace(':', '-');
+  return new File([await zip.close()], `klient-${today()}-${time}.zip`, { type: 'application/zip' });
 }
