@@ -1,10 +1,10 @@
-import { Paperclip } from 'lucide-react';
+import { Paperclip, Pencil, Phone, Plus } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db';
+import { db, fullName } from '../db';
 import { saveMedia } from '../media';
 import { TagCards } from '../tags';
-import { AddMedia, Avatar, Header, MediaGrid } from '../ui';
+import { AddMedia, Avatar, Fab, FacebookIcon, InstagramIcon, MediaGrid, TopBar } from '../ui';
 import { formatDate, profileUrl } from '../utils';
 
 export function ClientCard() {
@@ -26,18 +26,22 @@ export function ClientCard() {
   const attached = (procedureId: string) => media.filter(m => m.procedureId === procedureId).length;
   return (
     <>
-      <Header to="/" back="Клиенты"><Link className="link" to={`/edit/${id}`}>Изменить</Link></Header>
+      <TopBar title="Карта клиента" back="/" />
       <div className="profile">
-        <Avatar client={client} large />
-        <div className="grow">
-          <h1>{client.name}</h1>
-          {client.birth && <p className="muted">Дата рождения: {formatDate(client.birth)}</p>}
+        <div className="avatar-box">
+          <Avatar client={client} large />
+          <Link className="round edit" to={`/edit/${id}`} aria-label="Изменить"><Pencil size={18} /></Link>
         </div>
-      </div>
-      <div className="contacts">
-        {client.phone && <a className="pill" href={`tel:${client.phone.replace(/[^\d+]/g, '')}`}>{client.phone}</a>}
-        {client.instagram && <a className="pill" href={profileUrl('instagram', client.instagram)} target="_blank" rel="noreferrer">Instagram</a>}
-        {client.facebook && <a className="pill" href={profileUrl('facebook', client.facebook)} target="_blank" rel="noreferrer">Facebook</a>}
+        <div className="grow">
+          <h2>{fullName(client)}</h2>
+          {client.phone && <p className="muted">{client.phone}</p>}
+          {client.birth && <p className="muted">Дата рождения: {formatDate(client.birth)}</p>}
+          <div className="contacts">
+            {client.phone && <a className="round on" href={`tel:${client.phone.replace(/[^\d+]/g, '')}`} aria-label="Позвонить"><Phone size={20} fill="currentColor" /></a>}
+            {client.facebook && <a className="round on" href={profileUrl('facebook', client.facebook)} target="_blank" rel="noreferrer" aria-label="Facebook"><FacebookIcon /></a>}
+            {client.instagram && <a className="round on" href={profileUrl('instagram', client.instagram)} target="_blank" rel="noreferrer" aria-label="Instagram"><InstagramIcon /></a>}
+          </div>
+        </div>
       </div>
       <TagCards client={client} />
       {client.notes && <div className="card"><span className="muted">Заметки</span><p>{client.notes}</p></div>}
@@ -55,7 +59,7 @@ export function ClientCard() {
           {p.details && <p>{p.details}</p>}
         </Link>
       ))}
-      <Link className="btn alt" to={`/proc/${id}/new`}>Добавить процедуру</Link>
+      <Fab label="Добавить процедуру" Icon={Plus} to={`/proc/${id}/new`} showLabel={procedures.length === 0} />
     </>
   );
 }

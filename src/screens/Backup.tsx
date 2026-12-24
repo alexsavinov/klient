@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { createBackup, importBackup, saveFile } from '../backup';
-import { Header, PickFiles } from '../ui';
-import { checkForUpdate, VERSION } from '../update';
+import { PickFiles, TopBar } from '../ui';
 import { attempt } from '../utils';
 
-export function Settings() {
+export function Backup() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState<File>();
   const run = async (fn: () => Promise<void>) => { setBusy(true); await attempt(fn); setBusy(false); };
   return (
     <>
-      <Header to="/" back="Клиенты" />
-      <h1>Резервная копия</h1>
+      <TopBar title="Резервная копия" back="/" />
       <p>Данные хранятся только на этом устройстве. Если удалить приложение, они пропадут, поэтому время от времени сохраняйте копию.</p>
       <div className="card warn">Файл копии не зашифрован: в нём все данные, фото и видео клиентов.</div>
       {/* Два шага: Safari открывает «Поделиться» только сразу после нажатия, а сборка копии занимает время. */}
@@ -25,11 +23,6 @@ export function Settings() {
         alert(`Готово. Клиентов в копии: ${count}`);
         navigate('/');
       })} />
-      <h2>Версия приложения</h2>
-      <p>{VERSION}</p>
-      <button className="btn alt" onClick={() => void attempt(async () => {
-        alert(await checkForUpdate() ? 'Загружаю новую версию. Вернитесь к списку клиентов, она включится сама.' : 'У вас последняя версия.');
-      })}>Проверить обновление</button>
     </>
   );
 }

@@ -17,15 +17,28 @@ const csp: Plugin = {
   }],
 };
 
+// Тесты обновления собирают две разные версии, не трогая package.json.
+const version = process.env.COSMO_VERSION ?? pkg.version;
+
+// По этому файлу ./cosmo узнаёт, какая версия сейчас на сайте.
+const versionFile: Plugin = {
+  name: 'version-file',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) });
+  },
+};
+
 export default defineConfig({
   base: './',
   define: {
-    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_VERSION__: JSON.stringify(version),
     __BUILD_DATE__: JSON.stringify(new Date().toLocaleDateString('ru')),
   },
   plugins: [
     react(),
     csp,
+    versionFile,
     VitePWA({
       registerType: 'autoUpdate',
       // Регистрация своя, в src/update.ts: перезагружаемся только там, где это не сотрёт незаконченную форму.
@@ -44,8 +57,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#faf6f5',
-        theme_color: '#faf6f5',
+        background_color: '#f5f5f6',
+        theme_color: '#ffffff',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

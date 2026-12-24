@@ -1,5 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { About } from './screens/About';
+import { Backup } from './screens/Backup';
 import { ClientCard } from './screens/ClientCard';
 import { ClientEdit } from './screens/ClientEdit';
 import { ClientList } from './screens/ClientList';
@@ -8,7 +10,6 @@ import { Install } from './screens/Install';
 import { MediaView } from './screens/MediaView';
 import { ProcedureEdit } from './screens/ProcedureEdit';
 import { ProcedureView } from './screens/ProcedureView';
-import { Settings } from './screens/Settings';
 import { useUpdateReady } from './update';
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -31,12 +32,12 @@ function ScrollToTop() {
   return null;
 }
 
-/** В списке клиентов терять нечего, поэтому обновляемся сразу. На других экранах ждём возврата к списку. */
+/** В списке клиентов терять нечего, поэтому обновляемся сразу. На других экранах ждём: о готовой версии там скажет TopBar. */
 function Updater() {
   const ready = useUpdateReady();
   const isList = useLocation().pathname === '/';
   useEffect(() => { if (ready && isList) location.reload(); }, [ready, isList]);
-  return ready && !isList ? <div className="card warn" role="status">Новая версия готова. Включится, когда вернётесь к списку клиентов.</div> : null;
+  return null;
 }
 
 export function App() {
@@ -58,7 +59,8 @@ export function App() {
           <Route path="/proc/:clientId/new" element={<ProcedureEdit />} />
           <Route path="/proc/:clientId/:id" element={<ProcedureView />} />
           <Route path="/proc/:clientId/:id/edit" element={<ProcedureEdit />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route path="/backup" element={<Backup />} />
+          <Route path="/about" element={<About />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

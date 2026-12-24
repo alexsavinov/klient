@@ -3,7 +3,7 @@ import Dexie, { type EntityTable } from 'dexie';
 export type TagKey = 'allergy' | 'debt' | 'delicate' | 'special';
 export interface Tag { on: boolean; text: string }
 export interface Client {
-  id: string; name: string; phone: string; birth: string; notes: string;
+  id: string; name: string; surname: string; phone: string; birth: string; notes: string;
   avatar: string; instagram: string; facebook: string; tags: Record<TagKey, Tag>;
 }
 export interface Procedure { id: string; clientId: string; title: string; date: string; details: string; care: string }
@@ -15,7 +15,12 @@ export type Row = Record<string, unknown>;
 const str = (v: unknown) => String(v ?? '');
 export const imageData = (v: unknown) => (str(v).startsWith('data:image/') ? str(v) : '');
 
-/** Приводит запись любой версии к текущему виду. В первой версии аллергии лежали в поле medical. */
+export const fullName = (c: Pick<Client, 'name' | 'surname'>) => [c.name, c.surname].filter(Boolean).join(' ');
+
+/**
+ * Приводит запись любой версии к текущему виду. В первой версии аллергии лежали в поле medical.
+ * До третьей версии имя и фамилия были одним полем: оставляем их в name, чтобы не разделить неверно.
+ */
 export function toClient(r: Row): Client {
   const tags = (r.tags ?? {}) as Partial<Record<TagKey, Partial<Tag>>>;
   const tag = (key: TagKey, legacy = ''): Tag => {
@@ -23,7 +28,7 @@ export function toClient(r: Row): Client {
     return { on: tags[key] ? tags[key].on === true : text !== '', text };
   };
   return {
-    id: str(r.id), name: str(r.name), phone: str(r.phone), birth: str(r.birth), notes: str(r.notes),
+    id: str(r.id), name: str(r.name), surname: str(r.surname), phone: str(r.phone), birth: str(r.birth), notes: str(r.notes),
     avatar: imageData(r.avatar), instagram: str(r.instagram), facebook: str(r.facebook),
     tags: { allergy: tag('allergy', str(r.medical)), debt: tag('debt'), delicate: tag('delicate'), special: tag('special') },
   };
@@ -43,8 +48,10 @@ export const db = new Dexie('cosmetic') as Dexie & {
   files: EntityTable<MediaFile, 'id'>;
 };
 db.version(1).stores({ clients: 'id', procedures: 'id, clientId', photos: 'id, clientId' });
+const upgradeClient = (c: Row, ref: { value: Row }) => { ref.value = { ...toClient(c) }; };
+db.version(3).stores({}).upgrade(tx => tx.table('clients').toCollection().modify(upgradeClient));
 db.version(2).stores({ media: 'id, clientId, procedureId', files: 'id', photos: null }).upgrade(async tx => {
-  await tx.table('clients').toCollection().modify((c: Row, ref: { value: Row }) => { ref.value = { ...toClient(c) }; });
+  await tx.table('clients').toCollection().modify(upgradeClient);
   for (const id of await tx.table('photos').toCollection().primaryKeys()) {
     const p = await tx.table('photos').get(id);
     const blob = dataUrlToBlob(p.data);
