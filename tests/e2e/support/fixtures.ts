@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base, expect } from '@playwright/test';
 import { App } from './app';
+import { FakeGoogle } from './google';
 import { Site } from './site';
 
 export interface AppOptions {
@@ -16,6 +17,7 @@ export interface AppOptions {
 interface Fixtures extends AppOptions {
   site: Site;
   app: App;
+  google: FakeGoogle;
 }
 
 export const test = base.extend<Fixtures>({
@@ -38,6 +40,7 @@ export const test = base.extend<Fixtures>({
       headless,
       installed,
       backupDue,
+      serviceWorkers,
       userAgent,
       viewport,
       deviceScaleFactor,
@@ -52,6 +55,7 @@ export const test = base.extend<Fixtures>({
     const context = await playwright[browserName].launchPersistentContext(profile, {
       ...launchOptions,
       headless,
+      serviceWorkers,
       userAgent,
       viewport,
       deviceScaleFactor,
@@ -61,18 +65,26 @@ export const test = base.extend<Fixtures>({
       timezoneId,
     });
     await context.addInitScript(
-      ({ installed: value, backupDue: due }) => {
+      ({ installed: value, backupDue: due, noWorker }) => {
         // Дата постоянная, чтобы снимок экрана не менялся каждый день.
         if (!due && location.protocol === 'http:') localStorage.setItem('backup.last', String(Date.UTC(2100, 0, 1)));
         Object.defineProperty(navigator, 'standalone', { value });
+        // Отключённая тестом фоновая часть выглядит так же, как браузер, который её не умеет.
+        if (noWorker) Object.defineProperty(navigator, 'serviceWorker', { value: undefined });
         // Окно «Поделиться» системное, управлять им нельзя. Без него приложение просто скачивает файл.
         Object.defineProperty(navigator, 'canShare', { value: () => false });
       },
-      { installed, backupDue },
+      { installed, backupDue, noWorker: serviceWorkers === 'block' },
     );
     await provide(context);
     await context.close();
     await rm(profile, { recursive: true, force: true });
+  },
+
+  google: async ({ context }, provide) => {
+    const google = new FakeGoogle();
+    await google.start(context);
+    await provide(google);
   },
 
   app: async ({ page, site }, provide) => {

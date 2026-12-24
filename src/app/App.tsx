@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createHashRouter, Navigate, Outlet, RouterProvider, useLocation, useRouteError } from 'react-router';
 import { About } from '@/features/about';
-import { Backup, BackupReminder } from '@/features/backup';
+import { AutoBackup, Backup, readSignInReply, useDriveState } from '@/features/backup';
 import { ClientCard, ClientEdit, ClientList } from '@/features/clients';
 import { Install } from '@/features/install';
 import { Gallery, MediaView } from '@/features/media';
@@ -12,21 +12,22 @@ import { isInstalled, isIOS, useUpdateReady } from '@/shared/lib';
 function Layout() {
   const { pathname } = useLocation();
   const updateReady = useUpdateReady();
+  const savingBackup = useDriveState().kind === 'working';
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: прокручиваем именно при смене адреса
   useEffect(() => {
     scrollTo(0, 0);
   }, [pathname]);
 
-  // В списке клиентов терять нечего, поэтому обновляемся сразу. На других экранах о готовой версии скажет TopBar.
+  // В списке клиентов терять нечего, поэтому обновляемся сразу, если не идёт копирование. На других экранах о готовой версии скажет TopBar.
   useEffect(() => {
-    if (updateReady && pathname === '/') location.reload();
-  }, [updateReady, pathname]);
+    if (updateReady && pathname === '/' && !savingBackup) location.reload();
+  }, [updateReady, pathname, savingBackup]);
 
   return (
     <>
       <Outlet />
-      <BackupReminder active={pathname === '/'} />
+      <AutoBackup active={pathname === '/'} />
     </>
   );
 }
@@ -44,6 +45,7 @@ function ScreenError() {
   );
 }
 
+readSignInReply();
 const router = createHashRouter([
   {
     element: <Layout />,

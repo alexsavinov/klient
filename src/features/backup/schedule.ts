@@ -6,7 +6,7 @@ const EVERY = 'backup.every';
 const LATER = 'backup.later';
 const DAY = 24 * 60 * 60 * 1000;
 
-export const PERIODS = { week: 'Раз в неделю', month: 'Раз в месяц', never: 'Не напоминать' };
+export const PERIODS = { week: 'Раз в неделю', month: 'Раз в месяц', never: 'Не делать' };
 export type Period = keyof typeof PERIODS;
 const DAYS: Record<Period, number> = { week: 7, month: 30, never: Number.POSITIVE_INFINITY };
 

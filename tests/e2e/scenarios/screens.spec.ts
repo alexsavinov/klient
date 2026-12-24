@@ -66,9 +66,9 @@ test('вид меню', async ({ app, page }) => {
 
 test.describe('пора делать копию', () => {
   test.use({ backupDue: true });
-  test('вид окна копии', async ({ app, page }) => {
+  test('вид окна подключения Google Диска', async ({ app, page }) => {
     await app.openWith(FILLED);
-    await expect(app.popup()).toContainText('Копия готова');
+    await expect(app.popup()).toContainText('Подключите');
     await expect(page).toHaveScreenshot('backup-due.png');
   });
 });
