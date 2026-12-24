@@ -9,17 +9,20 @@ export const ProcedureList = ({ procedures, media }: { procedures: Procedure[]; 
   procedures.map(p => {
     const attached = media.filter(m => m.procedureId === p.id).length;
     return (
-      <Link key={p.id} className="card" to={`/proc/${p.clientId}/${p.id}`}>
-        <span className="row muted">
-          <span>{formatDate(p.date)}</span>
-          {attached > 0 && (
-            <span className="clip" title={`Вложений: ${attached}`}>
-              <Paperclip size={15} />
-              {attached}
-            </span>
-          )}
+      <Link key={p.id} className="procedure-row" to={`/proc/${p.clientId}/${p.id}`}>
+        <span className="procedure-head">
+          <b>{p.title}</b>
+          <span className="muted">
+            {attached > 0 && (
+              <span className="clip" title={`Вложений: ${attached}`}>
+                <Paperclip size={15} />
+                {attached}
+              </span>
+            )}
+            {formatDate(p.date)}
+          </span>
         </span>
-        <b>{p.title}</b>
+        {p.important && <p className="important-note">{p.important}</p>}
         {p.details && <p>{p.details}</p>}
       </Link>
     );

@@ -59,6 +59,7 @@ it('карта клиента: только его записи, новые св
 it('вложения процедуры идут в том порядке, в котором их добавляли', async () => {
   const procedure = aProcedure('c1');
   await given({
+    clients: [aClient({ id: 'c1' })],
     procedures: [procedure],
     media: [
       aMedia('c1', { id: 'второе', procedureId: procedure.id, created: 2 }),

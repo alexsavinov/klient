@@ -1,5 +1,64 @@
+.procedure-row {
+  display: block;
+  padding: 14px 0;
+  color: inherit;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.procedure-row p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+.procedure-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.procedure-head b {
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+.procedure-head .muted {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
 .clip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+.important-note {
+  padding: 8px 16px;
+  background: #fef6e7;
+  border-left: 5px solid #f2b544;
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+
+.procedure-bar {
+  display: flex;
+  align-items: center;
+  margin: -20px -16px 20px;
+  padding: 8px 8px 8px 16px;
+  background: var(--bg);
+}
+.procedure-bar > .link {
+  color: var(--text);
+}
+.procedure-text {
+  overflow-wrap: anywhere;
+}
+.procedure-text h2 {
+  margin: 4px 0 14px;
+  font-size: 24px;
+}
+.procedure-text p {
+  margin: 14px 0;
+  white-space: pre-wrap;
+}
+.procedure-text p .muted {
+  display: block;
 }

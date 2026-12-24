@@ -33,11 +33,14 @@ export async function getGallery(clientId: string) {
   return { client, media: (await db.media.where('clientId').equals(clientId).toArray()).sort(newestFirst) };
 }
 
-/** Процедура и её вложения в том порядке, в котором их добавляли. */
-export async function getProcedure(id: string): Promise<{ procedure: Procedure; media: Media[] } | null> {
+/** Процедура, её клиент и вложения в том порядке, в котором их добавляли. */
+export async function getProcedure(
+  id: string,
+): Promise<{ client: Client; procedure: Procedure; media: Media[] } | null> {
   const procedure = await db.procedures.get(id);
-  if (!procedure) return null;
-  return { procedure, media: await db.media.where('procedureId').equals(id).sortBy('created') };
+  const client = procedure && (await db.clients.get(procedure.clientId));
+  if (!client) return null;
+  return { client, procedure, media: await db.media.where('procedureId').equals(id).sortBy('created') };
 }
 
 /** Фото или видео вместе с самим файлом и процедурой, к которой оно приложено. */

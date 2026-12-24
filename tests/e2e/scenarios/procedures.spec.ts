@@ -23,7 +23,7 @@ test('процедура с фото и видео: испорченный фа�
 
   await app.save();
   await app.expectTitle('Карта клиента');
-  await expect(app.procedures()).toContainText(['20.12.20262БотоксЛоб 12 ед.']);
+  await expect(app.procedures()).toContainText(['Ботокс220.12.2026Синяк слеваЛоб 12 ед.']);
   expect(await app.records()).toEqual({ clients: 1, procedures: 1, media: 2, files: 2 });
 
   await app.openProcedure('Ботокс');
@@ -89,8 +89,11 @@ test('после удаления процедуры её фото остают�
   const procedure = aProcedure(client.id);
   await app.openWith(
     { clients: [client], procedures: [procedure], media: [aMedia(client.id, { procedureId: procedure.id })] },
-    `/proc/${client.id}/${procedure.id}/edit`,
+    `/proc/${client.id}/${procedure.id}`,
   );
+  app.refuseNext();
+  await app.button('Удалить процедуру').click();
+  await expect(app.subtitle()).toHaveText(procedure.title);
   await app.button('Удалить процедуру').click();
   await app.expectTitle('Карта клиента');
   await expect(app.procedures()).toHaveCount(0);

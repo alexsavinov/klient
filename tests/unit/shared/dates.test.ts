@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { formatDate, formatTime, today } from '@/shared/lib/dates';
+import { formatDate, formatLongDate, formatTime, today } from '@/shared/lib/dates';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -18,5 +18,6 @@ it.each([
 it('показывает даты в привычном виде', () => {
   expect(formatDate('2026-02-09')).toBe('09.02.2026');
   expect(formatDate('')).toBe('');
+  expect(formatLongDate('2026-02-09')).toBe('9 февраля 2026 г.');
   expect(formatTime(new Date('2026-02-09T00:30:00').getTime())).toBe('09.02.2026');
 });

@@ -83,12 +83,3 @@
 .contacts .instagram {
   background: var(--accent);
 }
-
-/* Карта клиента белая, поэтому карточкам на ней нужна рамка. */
-body:has(.client-card) {
-  --page: var(--card);
-}
-.client-card .card,
-.client-card .btn.alt {
-  border: 1px solid var(--line);
-}

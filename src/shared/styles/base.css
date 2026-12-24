@@ -97,10 +97,6 @@ textarea {
   flex: 1;
   min-width: 0;
 }
-.row {
-  display: flex;
-  justify-content: space-between;
-}
 .center {
   text-align: center;
 }
@@ -205,9 +201,15 @@ textarea {
   margin: 4px 0 0;
   white-space: pre-wrap;
 }
-.card.important {
-  border-color: #e9a820;
-}
 .card.warn {
   background: var(--warn);
+}
+
+/* Белые экраны: карточкам и кнопкам на них нужна рамка. */
+body:has(.white-page) {
+  --page: var(--card);
+}
+.white-page .card,
+.white-page .btn.alt {
+  border: 1px solid var(--line);
 }

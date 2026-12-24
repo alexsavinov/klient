@@ -79,7 +79,7 @@ export function ClientCard() {
   if (card === null) return <Navigate to="/" replace />;
   const { client, procedures, media } = card;
   return (
-    <div className="client-card">
+    <div className="white-page">
       <TopBar title="Карта клиента" back="/" />
       <Profile client={client} />
       <TagTiles client={client} />

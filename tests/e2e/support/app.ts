@@ -133,7 +133,7 @@ export class App {
 
   // Процедуры
 
-  procedures = () => this.page.locator('a[href*="#/proc/"].card');
+  procedures = () => this.page.locator('.procedure-row');
   openProcedure = (title: string) => this.procedures().filter({ hasText: title }).click();
   addProcedure = () => this.page.getByRole('link', { name: 'Добавить процедуру' }).click();
   editProcedure = () => this.page.getByRole('link', { name: 'Изменить' }).click();

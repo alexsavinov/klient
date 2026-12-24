@@ -2,16 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Check } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import {
-  type Client,
-  deleteProcedure,
-  getClient,
-  getProcedure,
-  type Media,
-  type NewMedia,
-  type Procedure,
-  saveProcedure,
-} from '@/data';
+import { type Client, getClient, getProcedure, type Media, type NewMedia, type Procedure, saveProcedure } from '@/data';
 import { AddMedia, MediaGrid } from '@/features/media';
 import { AllergyNote } from '@/features/tags';
 import { attempt, today } from '@/shared/lib';
@@ -19,17 +10,16 @@ import { Fab, Field, Note, readForm, TitleField, TopBar, useForm } from '@/share
 
 export function ProcedureEdit() {
   const { clientId = '', id = '' } = useParams();
-  const data = useLiveQuery(() => loadForm(clientId, id), [clientId, id]);
+  const data = useLiveQuery(async () => (id ? getProcedure(id) : newProcedure(clientId)), [clientId, id]);
   if (data === undefined) return null;
   // Нет клиента — карта клиента сама вернёт в список.
   if (data === null) return <Navigate to={`/client/${clientId}`} replace />;
   return <ProcedureForm key={id} client={data.client} procedure={data.procedure} saved={data.media} />;
 }
 
-const NEW = { procedure: undefined, media: [] as Media[] };
-async function loadForm(clientId: string, id: string) {
-  const [client, found] = await Promise.all([getClient(clientId), id ? getProcedure(id) : NEW]);
-  return client && found && { client, ...found };
+async function newProcedure(clientId: string) {
+  const client = await getClient(clientId);
+  return client && { client, procedure: undefined, media: [] as Media[] };
 }
 
 /** Вложения записываются в базу только при сохранении, чтобы выход без сохранения ничего не менял. */
@@ -75,14 +65,6 @@ function ProcedureForm({ client, procedure, saved }: { client: Client; procedure
       await navigate(home, { replace: true });
     });
   };
-  const remove = (id: string) => {
-    if (!confirm('Удалить процедуру? Её фото и видео останутся в галерее клиента.')) return;
-    void attempt(async () => {
-      form.allowLeave();
-      await deleteProcedure(id);
-      await navigate(`/client/${clientId}`, { replace: true });
-    });
-  };
 
   return (
     <>
@@ -99,11 +81,6 @@ function ProcedureForm({ client, procedure, saved }: { client: Client; procedure
         <Note label="Рекомендации по уходу" name="care" defaultValue={procedure?.care} />
         <Fab label="Сохранить" Icon={Check} pale={!form.valid || busy} disabled={busy} />
       </form>
-      {procedure && (
-        <button type="button" className="btn danger" onClick={() => remove(procedure.id)}>
-          Удалить процедуру
-        </button>
-      )}
     </>
   );
 }
