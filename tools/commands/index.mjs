@@ -11,7 +11,6 @@ import preview from './preview.mjs';
 import push from './push.mjs';
 import release from './release.mjs';
 import remove from './remove.mjs';
-import scrub from './scrub.mjs';
 import setup from './setup.mjs';
 import site from './site.mjs';
 import status from './status.mjs';
@@ -21,6 +20,6 @@ import version from './version.mjs';
 export const commands = [
   setup, dev, build, preview, clean,
   check, test,
-  status, diff, log, commit, push, remove, scrub,
+  status, diff, log, commit, push, remove,
   version, release, deploy, site,
 ];
