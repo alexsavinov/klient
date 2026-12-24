@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { TagIcons } from '../tags';
 import { Avatar } from '../ui';
+import { VERSION } from '../update';
 
 export function ClientList() {
   const [query, setQuery] = useState('');
@@ -28,6 +29,7 @@ export function ClientList() {
         ))}
         {found.length === 0 && <p className="empty">{clients.length ? 'Никого не нашли' : 'Пока нет ни одного клиента'}</p>}
       </div>
+      <p className="version">Версия {VERSION}</p>
     </>
   );
 }

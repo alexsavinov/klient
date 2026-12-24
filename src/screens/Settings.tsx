@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { createBackup, importBackup, saveFile } from '../backup';
 import { Header, PickFiles } from '../ui';
+import { checkForUpdate, VERSION } from '../update';
 import { attempt } from '../utils';
 
 export function Settings() {
@@ -24,6 +25,11 @@ export function Settings() {
         alert(`Готово. Клиентов в копии: ${count}`);
         navigate('/');
       })} />
+      <h2>Версия приложения</h2>
+      <p>{VERSION}</p>
+      <button className="btn alt" onClick={() => void attempt(async () => {
+        alert(await checkForUpdate() ? 'Загружаю новую версию. Вернитесь к списку клиентов, она включится сама.' : 'У вас последняя версия.');
+      })}>Проверить обновление</button>
     </>
   );
 }

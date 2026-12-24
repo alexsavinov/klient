@@ -9,6 +9,7 @@ import { MediaView } from './screens/MediaView';
 import { ProcedureEdit } from './screens/ProcedureEdit';
 import { ProcedureView } from './screens/ProcedureView';
 import { Settings } from './screens/Settings';
+import { useUpdateReady } from './update';
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 export const isInstalled = ('standalone' in navigator && navigator.standalone === true) || matchMedia('(display-mode: standalone)').matches;
@@ -30,6 +31,14 @@ function ScrollToTop() {
   return null;
 }
 
+/** В списке клиентов терять нечего, поэтому обновляемся сразу. На других экранах ждём возврата к списку. */
+function Updater() {
+  const ready = useUpdateReady();
+  const isList = useLocation().pathname === '/';
+  useEffect(() => { if (ready && isList) location.reload(); }, [ready, isList]);
+  return ready && !isList ? <div className="card warn" role="status">Новая версия готова. Включится, когда вернётесь к списку клиентов.</div> : null;
+}
+
 export function App() {
   const [skipped, setSkipped] = useState(() => sessionStorage.getItem('peek') === '1');
   if (isIOS && !isInstalled && !skipped) {
@@ -39,6 +48,7 @@ export function App() {
     <ErrorBoundary>
       <HashRouter>
         <ScrollToTop />
+        <Updater />
         <Routes>
           <Route path="/" element={<ClientList />} />
           <Route path="/client/:id" element={<ClientCard />} />
