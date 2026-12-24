@@ -1,3 +1,12 @@
-#!/bin/sh
-klient="$(git rev-parse --show-toplevel)/klient"
-"$klient" check && "$klient" test unit
+#!/usr/bin/env python3
+"""Коммит с ошибками типов, стиля или юнит-тестов не пройдёт."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+klient = str(Path(__file__).resolve().parents[2] / "klient")
+for command in (["check"], ["test", "unit"]):
+    code = subprocess.call([klient, *command])
+    if code:
+        sys.exit(code)

@@ -1,3 +1,12 @@
-#!/bin/sh
-# Единая точка входа. Список команд: ./klient help
-exec node "$(dirname "$0")/tools/cli.mjs" "$@"
+#!/usr/bin/env python3
+"""Единая точка входа. Список команд: ./klient help"""
+
+import sys
+
+sys.dont_write_bytecode = True
+if sys.version_info < (3, 12):  # noqa: UP036 на старом Python нужна подсказка, а не ошибка разбора
+    sys.exit("Нужен Python 3.12 или новее: brew install python")
+
+from tools.cli import main  # noqa: E402
+
+sys.exit(main(sys.argv[1:]))
