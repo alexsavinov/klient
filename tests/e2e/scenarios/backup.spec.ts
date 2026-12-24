@@ -53,6 +53,23 @@ test('копия самой первой версии открывается, ф
   await expect(app.thumbs().locator('img')).toHaveAttribute('src', /^data:image\/jpeg/);
 });
 
+test('копию можно сделать сразу кнопкой в секции расписания, выбранный срок запоминается', async ({ app, page }) => {
+  await app.openWith({ clients: [aClient()] }, '/backup');
+  await page.getByLabel('Раз в неделю').check();
+  await app.button('Сделать копию сейчас').click();
+  await expect(app.popup()).toContainText('Копия готова');
+  await Promise.all([
+    page.waitForEvent('download'),
+    app
+      .popup()
+      .getByRole('button', { name: /^Сохранить/ })
+      .click(),
+  ]);
+  await expect(app.popup()).toHaveCount(0);
+  await app.open('/backup');
+  await expect(page.getByLabel('Раз в неделю')).toBeChecked();
+});
+
 test.describe('копия при запуске', () => {
   test.use({ backupDue: true });
 

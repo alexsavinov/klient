@@ -1,4 +1,10 @@
-.periods label {
+.card.schedule {
+  margin-top: 28px;
+}
+.schedule h2 {
+  margin: 4px 0;
+}
+.schedule label {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -6,7 +12,7 @@
   font-size: 17px;
   color: var(--text);
 }
-.periods input {
+.schedule input {
   flex: none;
   width: 24px;
   height: 24px;
@@ -16,6 +22,6 @@
   border: 2px solid var(--pale);
   border-radius: 50%;
 }
-.periods input:checked {
+.schedule input:checked {
   border: 7px solid var(--accent);
 }
