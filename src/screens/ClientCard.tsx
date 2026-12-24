@@ -1,60 +1,61 @@
-import { useRef } from 'react';
+import { Paperclip } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
-import { shrink } from '../photo';
-import { Header } from '../ui';
-import { attempt, formatDate, formatTime } from '../utils';
+import { saveMedia } from '../media';
+import { TagCards } from '../tags';
+import { AddMedia, Avatar, Header, MediaGrid } from '../ui';
+import { formatDate, profileUrl } from '../utils';
 
 export function ClientCard() {
   const { id = '' } = useParams();
-  const fileInput = useRef<HTMLInputElement>(null);
   const data = useLiveQuery(async () => {
-    const [client, procedures, photos] = await Promise.all([
+    const [client, procedures, media] = await Promise.all([
       db.clients.get(id),
       db.procedures.where('clientId').equals(id).toArray(),
-      db.photos.where('clientId').equals(id).toArray(),
+      db.media.where('clientId').equals(id).toArray(),
     ]);
     procedures.sort((a, b) => b.date.localeCompare(a.date));
-    photos.sort((a, b) => b.created - a.created);
-    return { client, procedures, photos };
+    media.sort((a, b) => b.created - a.created);
+    return { client, procedures, media };
   }, [id]);
   if (!data) return null;
-  const { client, procedures, photos } = data;
+  const { client, procedures, media } = data;
   if (!client) return <Navigate to="/" replace />;
 
-  const addPhotos = async (files: File[]) => {
-    for (const file of files) await db.photos.add({ id: crypto.randomUUID(), clientId: id, created: Date.now(), data: await shrink(file) });
-  };
+  const attached = (procedureId: string) => media.filter(m => m.procedureId === procedureId).length;
   return (
     <>
       <Header to="/" back="Клиенты"><Link className="link" to={`/edit/${id}`}>Изменить</Link></Header>
-      <h1>{client.name}</h1>
-      {client.phone && <p className="muted"><a href={`tel:${client.phone.replace(/[^\d+]/g, '')}`}>{client.phone}</a></p>}
-      {client.birth && <p className="muted">Дата рождения: {formatDate(client.birth)}</p>}
-      {client.medical && <div className="card warn"><b>Аллергии и противопоказания</b><p>{client.medical}</p></div>}
+      <div className="profile">
+        <Avatar client={client} large />
+        <div className="grow">
+          <h1>{client.name}</h1>
+          {client.birth && <p className="muted">Дата рождения: {formatDate(client.birth)}</p>}
+        </div>
+      </div>
+      <div className="contacts">
+        {client.phone && <a className="pill" href={`tel:${client.phone.replace(/[^\d+]/g, '')}`}>{client.phone}</a>}
+        {client.instagram && <a className="pill" href={profileUrl('instagram', client.instagram)} target="_blank" rel="noreferrer">Instagram</a>}
+        {client.facebook && <a className="pill" href={profileUrl('facebook', client.facebook)} target="_blank" rel="noreferrer">Facebook</a>}
+      </div>
+      <TagCards client={client} />
       {client.notes && <div className="card"><span className="muted">Заметки</span><p>{client.notes}</p></div>}
 
-      <h2>Процедуры</h2>
+      <div className="section"><h2>Фото и видео</h2>{media.length > 0 && <Link className="link" to={`/gallery/${id}`}>Все ({media.length})</Link>}</div>
+      <MediaGrid items={media.slice(0, 12)} strip />
+      <AddMedia onAdd={item => saveMedia([item], id)} />
+
+      <div className="section"><h2>Процедуры</h2></div>
       {procedures.map(p => (
         <Link key={p.id} className="card" to={`/proc/${id}/${p.id}`}>
-          <span className="muted">{formatDate(p.date)}</span><br /><b>{p.title}</b>
+          <span className="row muted"><span>{formatDate(p.date)}</span>
+            {attached(p.id) > 0 && <span className="clip" aria-label={`Вложений: ${attached(p.id)}`}><Paperclip size={15} />{attached(p.id)}</span>}</span>
+          <b>{p.title}</b>
           {p.details && <p>{p.details}</p>}
-          {p.care && <p className="muted">Уход: {p.care}</p>}
         </Link>
       ))}
       <Link className="btn alt" to={`/proc/${id}/new`}>Добавить процедуру</Link>
-
-      <h2>Фото</h2>
-      <div className="photos">
-        {photos.map(p => <Link key={p.id} to={`/photo/${p.id}`}><img src={p.data} alt={`Фото от ${formatTime(p.created)}`} /></Link>)}
-      </div>
-      <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={e => {
-        const files = [...(e.target.files ?? [])];
-        e.target.value = '';
-        void attempt(() => addPhotos(files));
-      }} />
-      <button className="btn alt" onClick={() => fileInput.current?.click()}>Добавить фото</button>
     </>
   );
 }

@@ -11,7 +11,7 @@ const csp: Plugin = {
     injectTo: 'head-prepend',
     attrs: {
       'http-equiv': 'Content-Security-Policy',
-      content: "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'",
+      content: "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'",
     },
   }],
 };

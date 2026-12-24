@@ -19,8 +19,6 @@ textarea { min-height:88px; resize:vertical; }
 .btn { display:block; width:100%; min-height:50px; padding:12px; margin-top:10px; font:inherit; font-weight:600; text-align:center; color:#fff; background:var(--accent); border:0; border-radius:14px; cursor:pointer; }
 .btn.alt { color:var(--accent); background:var(--card); border:1px solid var(--line); }
 .btn.danger { color:#b3261e; background:none; }
-.photos { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.photos img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; }
 .full { width:100%; border-radius:14px; }
 .steps { padding-left:22px; }
 .steps li { margin-bottom:12px; }
@@ -29,3 +27,45 @@ textarea { min-height:88px; resize:vertical; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .list { margin-top:24px; }
 .form-title { margin-bottom:20px; }
+button.link { padding:0; font:inherit; color:var(--accent); background:none; border:0; cursor:pointer; }
+.btn:disabled { opacity:.5; }
+.grow { flex:1; min-width:0; }
+.client-row { display:flex; align-items:center; gap:12px; padding:10px 12px; }
+.client-row .grow > * { display:block; }
+.avatar { display:flex; flex:none; align-items:center; justify-content:center; width:48px; height:48px; border-radius:14px; object-fit:cover; font-weight:600; color:var(--accent); background:#f3e1e5; }
+.avatar.large { width:96px; height:96px; border-radius:24px; font-size:32px; }
+.profile { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+.profile p { margin:4px 0 0; }
+.profile .btn { margin-top:0; }
+.contacts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.pill { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; font-weight:600; background:var(--card); border:1px solid var(--line); border-radius:22px; }
+.tag-icons { display:flex; flex:none; gap:4px; }
+.tag-icon { display:inline-flex; flex:none; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; }
+.tag-icon.allergy { color:#b3261e; background:#fbdcd9; }
+.tag-icon.debt { color:#17683b; background:#d8f0e0; }
+.tag-icon.delicate { color:#5b3fa8; background:#e6defa; }
+.tag-icon.special { color:#855300; background:#fdebc8; }
+.tag-card { display:flex; gap:12px; }
+.tag-card.allergy { background:#fff0ee; border-color:#f3b9b3; }
+.switch { display:flex; align-items:center; gap:12px; min-height:32px; margin:0; font-size:17px; color:var(--text); }
+.switch input { flex:none; position:relative; width:51px; height:31px; margin:0; padding:0; background:#d9cfce; border:0; border-radius:16px; transition:background .2s; }
+.switch input::after { content:''; position:absolute; top:2px; left:2px; width:27px; height:27px; background:#fff; border-radius:50%; transition:transform .2s; }
+.switch input:checked { background:var(--accent); }
+.switch input:checked::after { transform:translateX(20px); }
+.card textarea { margin-top:12px; }
+.section { display:flex; align-items:center; justify-content:space-between; margin-top:20px; }
+.section h2 { margin:8px 0; }
+.row { display:flex; justify-content:space-between; }
+.clip { display:inline-flex; align-items:center; gap:4px; }
+.media { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.media.strip { display:flex; margin:0 -16px; padding:0 16px; overflow-x:auto; }
+.media.strip .thumb { flex:0 0 112px; }
+.thumb { position:relative; display:block; aspect-ratio:1; overflow:hidden; background:var(--line); border-radius:12px; }
+.thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+.no-thumb { position:absolute; inset:auto 0 10px; text-align:center; font-size:13px; color:var(--muted); }
+.play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; width:40px; height:40px; margin:auto; color:#fff; background:rgb(0 0 0 / .5); border-radius:50%; }
+.remove { position:absolute; top:0; right:0; display:flex; align-items:center; justify-content:center; width:36px; height:36px; color:#fff; background:rgb(0 0 0 / .55); border:0; border-radius:0 12px; cursor:pointer; }
+[hidden] { display:none !important; }
+.client-row .muted { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.client-row .tag-icons { gap:2px; }
+.client-row .tag-icon { width:24px; height:24px; }

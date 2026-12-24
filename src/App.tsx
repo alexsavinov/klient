@@ -3,9 +3,11 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ClientCard } from './screens/ClientCard';
 import { ClientEdit } from './screens/ClientEdit';
 import { ClientList } from './screens/ClientList';
+import { Gallery } from './screens/Gallery';
 import { Install } from './screens/Install';
-import { PhotoView } from './screens/PhotoView';
+import { MediaView } from './screens/MediaView';
 import { ProcedureEdit } from './screens/ProcedureEdit';
+import { ProcedureView } from './screens/ProcedureView';
 import { Settings } from './screens/Settings';
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -41,8 +43,11 @@ export function App() {
           <Route path="/" element={<ClientList />} />
           <Route path="/client/:id" element={<ClientCard />} />
           <Route path="/edit/:id" element={<ClientEdit />} />
-          <Route path="/proc/:clientId/:id" element={<ProcedureEdit />} />
-          <Route path="/photo/:id" element={<PhotoView />} />
+          <Route path="/gallery/:id" element={<Gallery />} />
+          <Route path="/media/:id" element={<MediaView />} />
+          <Route path="/proc/:clientId/new" element={<ProcedureEdit />} />
+          <Route path="/proc/:clientId/:id" element={<ProcedureView />} />
+          <Route path="/proc/:clientId/:id/edit" element={<ProcedureEdit />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

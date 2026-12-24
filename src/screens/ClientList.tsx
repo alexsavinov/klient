@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
+import { TagIcons } from '../tags';
+import { Avatar } from '../ui';
 
 export function ClientList() {
   const [query, setQuery] = useState('');
@@ -18,7 +20,11 @@ export function ClientList() {
       <Link className="btn" to="/edit/new">Добавить клиента</Link>
       <div className="list">
         {found.map(c => (
-          <Link key={c.id} className="card" to={`/client/${c.id}`}><b>{c.name}</b>{c.phone && <p className="muted">{c.phone}</p>}</Link>
+          <Link key={c.id} className="card client-row" to={`/client/${c.id}`}>
+            <Avatar client={c} />
+            <span className="grow"><b>{c.name}</b>{c.phone && <span className="muted">{c.phone}</span>}</span>
+            <TagIcons client={c} />
+          </Link>
         ))}
         {found.length === 0 && <p className="empty">{clients.length ? 'Никого не нашли' : 'Пока нет ни одного клиента'}</p>}
       </div>

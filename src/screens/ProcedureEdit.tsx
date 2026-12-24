@@ -1,44 +1,69 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, type Procedure } from '../db';
-import { Area, Field, Header } from '../ui';
+import { db, deleteMedia, deleteProcedure, type Media, type Procedure } from '../db';
+import { saveMedia, type NewMedia } from '../media';
+import { AddMedia, Area, Field, Header, MediaGrid } from '../ui';
 import { attempt, readForm, today } from '../utils';
 
 export function ProcedureEdit() {
-  const { clientId = '', id = 'new' } = useParams();
-  const isNew = id === 'new';
-  const home = `/client/${clientId}`;
+  const { clientId = '', id = '' } = useParams();
+  const data = useLiveQuery(async () => ({
+    client: await db.clients.get(clientId),
+    proc: id ? await db.procedures.get(id) : undefined,
+    media: id ? await db.media.where('procedureId').equals(id).sortBy('created') : [],
+  }), [clientId, id]);
+  if (!data) return null;
+  if (!data.client) return <Navigate to="/" replace />;
+  if (id && !data.proc) return <Navigate to={`/client/${clientId}`} replace />;
+  return <ProcedureForm key={id} clientId={clientId} proc={data.proc} saved={data.media} />;
+}
+
+// Вложения записываются в базу только по кнопке «Сохранить», чтобы «Отмена» ничего не меняла.
+function ProcedureForm({ clientId, proc, saved }: { clientId: string; proc?: Procedure; saved: Media[] }) {
   const navigate = useNavigate();
-  const proc = useLiveQuery(async (): Promise<Partial<Procedure> | null> => isNew ? { date: today() } : (await db.procedures.get(id)) ?? null, [id]);
-  if (proc === undefined) return null;
-  if (proc === null) return <Navigate to={home} replace />;
+  const [added, setAdded] = useState<NewMedia[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const home = proc ? `/proc/${clientId}/${proc.id}` : `/client/${clientId}`;
 
   const save = (e: FormEvent<HTMLFormElement>) => {
     const value = readForm(e);
     if (!value('title')) return alert('Введите название');
     const next: Procedure = {
-      id: isNew ? crypto.randomUUID() : id, clientId,
+      id: proc?.id ?? crypto.randomUUID(), clientId,
       title: value('title'), date: value('date'), details: value('details'), care: value('care'),
     };
-    void attempt(async () => { await db.procedures.put(next); navigate(home, { replace: true }); });
+    void attempt(async () => {
+      await db.transaction('rw', db.procedures, db.media, db.files, async () => {
+        await db.procedures.put(next);
+        await deleteMedia(removed);
+        await saveMedia(added, clientId, next.id);
+      });
+      navigate(home, { replace: true });
+    });
   };
   const remove = () => {
-    if (!confirm('Удалить процедуру?')) return;
-    void attempt(async () => { await db.procedures.delete(id); navigate(home, { replace: true }); });
+    if (!confirm('Удалить процедуру? Её фото и видео останутся в галерее клиента.')) return;
+    void attempt(async () => { await deleteProcedure(proc!.id); navigate(`/client/${clientId}`, { replace: true }); });
   };
   return (
     <>
       <Header to={home} back="Отмена" />
       <h1 className="form-title">Процедура</h1>
       <form onSubmit={save}>
-        <Field label="Название" name="title" defaultValue={proc.title} required />
-        <Field label="Дата" name="date" type="date" defaultValue={proc.date} required />
-        <Area label="Что сделано, препараты" name="details" defaultValue={proc.details} />
-        <Area label="Рекомендации по уходу" name="care" defaultValue={proc.care} />
-        <button className="btn">Сохранить</button>
+        <Field label="Название" name="title" defaultValue={proc?.title} required />
+        <Field label="Дата" name="date" type="date" defaultValue={proc?.date ?? today()} required />
+        <Area label="Что сделано, препараты" name="details" defaultValue={proc?.details} />
+        <Area label="Рекомендации по уходу" name="care" defaultValue={proc?.care} />
+        <MediaGrid items={[...saved.filter(m => !removed.includes(m.id)), ...added.map(a => a.media)]} onRemove={mediaId => {
+          if (saved.some(m => m.id === mediaId)) setRemoved(r => [...r, mediaId]);
+          else setAdded(a => a.filter(i => i.media.id !== mediaId));
+        }} />
+        <AddMedia onAdd={item => setAdded(a => [...a, item])} onBusy={setBusy} />
+        <button className="btn" disabled={busy}>Сохранить</button>
       </form>
-      {!isNew && <button className="btn danger" onClick={remove}>Удалить процедуру</button>}
+      {proc && <button className="btn danger" onClick={remove}>Удалить процедуру</button>}
     </>
   );
 }
