@@ -46,11 +46,12 @@ const quietCheck = () => {
 export function startUpdates() {
   const sw = navigator.serviceWorker;
   if (!sw) return;
-  // При самой первой установке контроллера ещё нет, и это не обновление.
-  let hadController = Boolean(sw.controller);
+  // При самой первой установке прежнего контроллера нет, и это не обновление. А если приложение открыли заново
+  // прямо во время неё, Safari сообщает о смене на тот же самый контроллер.
+  let current = sw.controller;
   sw.addEventListener('controllerchange', () => {
-    if (hadController) markReady();
-    hadController = true;
+    if (current && current !== sw.controller) markReady();
+    current = sw.controller;
   });
   sw.register('./sw.js', { scope: './' }).then(registration => {
     // Только что установленное и так самое свежее. Лишняя проверка вредна: если во время неё закрыть

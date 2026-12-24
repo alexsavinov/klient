@@ -26,6 +26,7 @@ test('новый клиент со всеми полями виден в кар�
     await expect(page.getByText(text)).toBeVisible();
   }
   await expect(page.getByRole('link', { name: 'Позвонить' })).toHaveAttribute('href', 'tel:+380501234567');
+  await expect(page.getByRole('link', { name: 'Написать SMS' })).toHaveAttribute('href', 'sms:+380501234567');
   await expect(page.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
     'href',
     'https://www.instagram.com/anna.test',

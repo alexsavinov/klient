@@ -51,6 +51,15 @@ it('смена версии при работающем приложении с�
   expect(ready.current).toBe(true);
 });
 
+it('повторное сообщение о той же версии обновлением не считается', async () => {
+  sw.controller = {};
+  const { ready } = await startApp();
+  act(() => {
+    sw.dispatchEvent(new Event('controllerchange'));
+  });
+  expect(ready.current).toBe(false);
+});
+
 it('вторая смена после первой установки тоже считается', async () => {
   const { ready } = await startApp();
   sw.takeControl();

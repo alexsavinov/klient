@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Phone, Plus } from 'lucide-react';
+import { MessageCircle, Pencil, Phone, Plus } from 'lucide-react';
 import { Link, Navigate, useParams } from 'react-router';
 import { type Client, fullName, getClientCard, saveMedia } from '@/data';
 import { AddMedia, MediaGrid } from '@/features/media';
 import { ProcedureList } from '@/features/procedures';
-import { formatDate, phoneUrl, profileUrl } from '@/shared/lib';
+import { formatDate, phoneUrl, profileUrl, smsUrl } from '@/shared/lib';
 import { Fab, FacebookIcon, InstagramIcon, TopBar } from '@/shared/ui';
 import { Avatar } from './Avatar';
 import { TagCards } from './tags';
@@ -15,9 +15,14 @@ const STRIP_SIZE = 12;
 const Contacts = ({ client }: { client: Client }) => (
   <div className="contacts">
     {client.phone && (
-      <a className="round on" href={phoneUrl(client.phone)} aria-label="Позвонить">
-        <Phone size={20} fill="currentColor" />
-      </a>
+      <>
+        <a className="round on" href={phoneUrl(client.phone)} aria-label="Позвонить">
+          <Phone size={20} fill="currentColor" />
+        </a>
+        <a className="round on" href={smsUrl(client.phone)} aria-label="Написать SMS">
+          <MessageCircle size={20} fill="currentColor" />
+        </a>
+      </>
     )}
     {client.facebook && (
       <a

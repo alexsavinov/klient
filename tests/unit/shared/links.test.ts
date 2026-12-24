@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phoneUrl, profileUrl } from '@/shared/lib/links';
+import { phoneUrl, profileUrl, smsUrl } from '@/shared/lib/links';
 
 describe('profileUrl', () => {
   it.each([
@@ -29,6 +29,7 @@ describe('profileUrl', () => {
   });
 });
 
-it('в ссылке для звонка остаются только плюс и цифры', () => {
+it('в ссылках для звонка и SMS остаются только плюс и цифры', () => {
   expect(phoneUrl('+380 (50) 123-45-67')).toBe('tel:+380501234567');
+  expect(smsUrl('+380 (50) 123-45-67')).toBe('sms:+380501234567');
 });

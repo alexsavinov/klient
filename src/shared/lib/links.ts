@@ -4,4 +4,7 @@ export function profileUrl(site: 'instagram' | 'facebook', value: string): strin
   return `https://www.${site}.com/${path ?? encodeURIComponent(value.trim().replace(/^@/, ''))}`;
 }
 
-export const phoneUrl = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
+const dialable = (phone: string) => phone.replace(/[^\d+]/g, '');
+export const phoneUrl = (phone: string) => `tel:${dialable(phone)}`;
+/** Открывает «Сообщения» с подставленным номером. */
+export const smsUrl = (phone: string) => `sms:${dialable(phone)}`;
