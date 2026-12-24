@@ -11,5 +11,5 @@ export {
   saveTag,
 } from './operations';
 export { getClient, getClientCard, getGallery, getMedia, getProcedure, listClients } from './queries';
-export { exportRecords, importRecords, readFile } from './transfer';
+export { exportRecords, importRecords, readFile, type Snapshot } from './transfer';
 export type { Client, Media, MediaFile, NewMedia, Procedure, Row, Tag, TagKey } from './types';

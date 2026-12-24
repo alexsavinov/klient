@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { attempt } from '@/shared/lib';
 import { PickFiles, TopBar } from '@/shared/ui';
-import { createBackup, importBackup } from './archive';
+import { createBackup } from './createBackup';
+import { importBackup } from './importBackup';
 import { saveFile } from './saveFile';
 
 export function Backup() {

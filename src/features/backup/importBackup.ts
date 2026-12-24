@@ -2,42 +2,25 @@ import {
   BlobReader,
   BlobWriter,
   configure,
+  Data64URIWriter,
   type FileEntry,
-  TextReader,
   TextWriter,
   ZipReader,
-  ZipWriter,
 } from '@zip.js/zip.js';
 import {
   dataUrlToBlob,
-  exportRecords,
   imageData,
   importRecords,
   type Media,
   type MediaFile,
   type Procedure,
   type Row,
-  readFile,
   toClient,
 } from '@/data';
 import { imageThumb } from '@/features/media';
-import { today } from '@/shared/lib';
+import { FORMAT, imageType, VERSION } from './format';
 
-// Метка формата осталась от первой версии: по ней узнаём свои файлы, старые копии тоже.
-const FORMAT = 'cosmetic';
 configure({ useWebWorkers: false });
-
-export async function createBackup(): Promise<File> {
-  const records = await exportRecords();
-  // Фото и видео уже сжаты, поэтому складываем без сжатия.
-  const zip = new ZipWriter(new BlobWriter('application/zip'), { level: 0 });
-  await zip.add('data.json', new TextReader(JSON.stringify({ app: FORMAT, version: 2, ...records })));
-  for (const { id } of records.media) {
-    const blob = await readFile(id);
-    if (blob) await zip.add(`media/${id}`, new BlobReader(blob));
-  }
-  return new File([await zip.close()], `klient-${today()}.zip`, { type: 'application/zip' });
-}
 
 /** Возвращает, сколько клиентов в копии. Записи с теми же id заменяются, остальные не трогаются. */
 export async function importBackup(file: File): Promise<number> {
@@ -55,6 +38,8 @@ function parse(text: string): Row {
     // Ниже общая ошибка.
   }
   if (data?.app !== FORMAT) throw notBackup();
+  if (Number(data.version) > VERSION)
+    throw new Error('копия сделана в более новой версии, сначала обновите приложение');
   return data;
 }
 
@@ -81,8 +66,16 @@ async function importZip(file: File) {
     const list = await zip.getEntries().catch(() => {
       throw notBackup();
     });
-    const entries = new Map(list.filter((e): e is FileEntry => !e.directory).map(e => [e.filename, e]));
-    const index = entries.get('data.json');
+    // Mac при переупаковке записывает «й» и «ё» двумя знаками, поэтому имена приводим к одному виду.
+    const entries = new Map(
+      list.filter((e): e is FileEntry => !e.directory).map(e => [e.filename.normalize('NFC'), e]),
+    );
+    const find = (path: unknown) => entries.get(String(path ?? '').normalize('NFC'));
+    /** Во второй версии картинка лежит прямо в записи, в третьей там путь к файлу. */
+    const image = async (value: unknown) =>
+      imageData(value) || ((await find(value)?.getData(new Data64URIWriter(imageType(String(value))))) ?? '');
+
+    const index = find('data.json');
     if (!index) throw notBackup();
     const data = parse(await index.getData(new TextWriter()));
     const media: Media[] = [];
@@ -91,14 +84,16 @@ async function importZip(file: File) {
       const item: Media = {
         ...pick(row, ['id', 'clientId', 'procedureId', 'type']),
         created: Number(row.created) || 0,
-        thumb: imageData(row.thumb),
+        thumb: await image(row.thumb),
       };
-      const entry = entries.get(`media/${item.id}`);
+      const entry = find(row.file ?? `media/${item.id}`);
       if (!entry || !/^(image|video)\//.test(item.type)) continue;
       media.push(item);
       files.push({ id: item.id, blob: await entry.getData(new BlobWriter(item.type)) });
     }
-    return await save(data, media, files);
+    const clients = [];
+    for (const row of rows(data.clients)) clients.push({ ...row, avatar: await image(row.avatar) });
+    return await save({ ...data, clients }, media, files);
   } finally {
     await zip.close();
   }

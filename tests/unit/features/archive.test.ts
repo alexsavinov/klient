@@ -1,8 +1,9 @@
-import { BlobWriter, TextReader, ZipWriter } from '@zip.js/zip.js';
+import { BlobReader, BlobWriter, TextReader, TextWriter, ZipReader, ZipWriter } from '@zip.js/zip.js';
 import { describe, expect, it, vi } from 'vitest';
-import { exportRecords, readFile, saveClient, saveProcedure } from '@/data';
+import { exportRecords, readFile, saveClient, saveMedia, saveProcedure } from '@/data';
 import { db } from '@/data/database';
-import { createBackup, importBackup } from '@/features/backup/archive';
+import { createBackup } from '@/features/backup/createBackup';
+import { importBackup } from '@/features/backup/importBackup';
 import { aClient, aMedia, aNewMedia, aProcedure, PIXEL, tags } from '../../support/builders';
 
 // Превью рисует браузер, здесь проверяем только сам архив.
@@ -21,11 +22,57 @@ async function zip(entries: Record<string, string>) {
 async function clientWithVideo() {
   const client = aClient({ avatar: PIXEL, tags: tags({ allergy: 'Мёд' }) });
   const procedure = aProcedure(client.id, { important: 'Синяк', details: 'Лоб 12 ед.', care: 'SPF' });
-  const video = aNewMedia('байты видео', { type: 'video/mp4', thumb: '' });
+  const video = aNewMedia('байты видео', { type: 'video/mp4', thumb: PIXEL });
   await saveClient(client);
   await saveProcedure(procedure, [video], []);
   return { client, procedure, video };
 }
+
+async function unpack(file: File) {
+  const files: Record<string, string> = {};
+  for (const entry of await new ZipReader(new BlobReader(file)).getEntries()) {
+    if (!entry.directory) files[entry.filename] = await entry.getData(new TextWriter());
+  }
+  return files;
+}
+
+describe('файлы внутри копии', () => {
+  it('фото лежат отдельно, по папкам клиентов и с понятными именами, а в data.json картинок нет', async () => {
+    const { video } = await clientWithVideo();
+    const files = await unpack(await createBackup());
+    expect(Object.keys(files).sort()).toEqual(
+      [
+        'data.json',
+        'Что здесь лежит.txt',
+        `Служебное/превью/${video.media.id}.png`,
+        'Клиенты/Анна Тестова/2026-12-01 Пилинг.mp4',
+        'Клиенты/Анна Тестова/Аватар.png',
+      ].sort(),
+    );
+    expect(files['Клиенты/Анна Тестова/2026-12-01 Пилинг.mp4']).toBe('байты видео');
+    expect(files['data.json']).not.toContain('base64');
+  });
+
+  it('тёзки, служебные имена и опасные знаки не мешают вернуть всё', async () => {
+    const names = ['Анна', 'анна', '../../етц/Ёлка:*?', '...'];
+    for (const name of names) {
+      const client = aClient({ name, surname: '', avatar: PIXEL });
+      await saveClient(client);
+      await saveMedia([aNewMedia(`1 ${name}`), aNewMedia(`2 ${name}`)], client.id);
+    }
+    const before = await exportRecords();
+    const backup = await createBackup();
+    const paths = Object.keys(await unpack(backup));
+    expect(new Set(paths.map(p => p.toLowerCase())).size).toBe(2 + names.length * 5);
+    expect(paths.filter(p => p.split('/').length > 3 || /(^|\/)\./.test(p))).toEqual([]);
+
+    await db.delete();
+    await db.open();
+    await importBackup(backup);
+    expect(await exportRecords()).toEqual(before);
+    for (const { id } of before.media) expect(await readFile(id)).not.toBeNull();
+  });
+});
 
 describe('копия и восстановление', () => {
   it('на чистом устройстве возвращает всё до последнего байта', async () => {
@@ -116,6 +163,23 @@ describe('непонятные файлы', () => {
     const before = await exportRecords();
     await expect(importBackup(await makeFile())).rejects.toThrow(NOT_BACKUP);
     expect(await exportRecords()).toEqual(before);
+  });
+
+  it('копию из более новой версии не портит, а просит обновить приложение', async () => {
+    const file = await zip({ 'data.json': JSON.stringify({ ...valid, version: 99 }) });
+    await expect(importBackup(file)).rejects.toThrow('обновите приложение');
+  });
+
+  it('копия второй версии открывается: картинки внутри записей, файлы без имён', async () => {
+    const client = aClient({ avatar: PIXEL });
+    const photo = aMedia(client.id);
+    const file = await zip({
+      'data.json': JSON.stringify({ ...valid, clients: [client], media: [photo] }),
+      [`media/${photo.id}`]: 'фото',
+    });
+    await importBackup(file);
+    expect(await exportRecords()).toEqual({ clients: [client], procedures: [], media: [photo] });
+    expect(await (await readFile(photo.id))?.text()).toBe('фото');
   });
 
   it('пропускает записи без файла и файлы, которые не фото и не видео', async () => {
